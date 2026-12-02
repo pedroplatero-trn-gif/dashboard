@@ -12,6 +12,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 EXCEL_ENTRADA = os.path.join(BASE_DIR, "reporte_sucio.xlsx")
 EXCEL_SALIDA = os.path.join(BASE_DIR, "Reporte_Limpiado_Visual.xlsx")
+PLANTILLA_HTML = os.path.join(BASE_DIR, "dashboard_template.html")
 DASHBOARD_SALIDA = os.path.join(BASE_DIR, "index.html")
 
 # Paleta de Colores Oficial HAVAS (Blanco, Negro y Rojo)
@@ -28,7 +29,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Havas - Performance Dashboard: GCLID vs LOGS</title>
+    <title>Havas - Performance Dashboard: GCLID vs LOGS<title>
     <style>
         :root {
             --primary: #111111; /* Havas Black */
@@ -365,7 +366,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="sidebar-card">
                 <h3 style="font-size: 1.05rem; margin-bottom: 20px; color: var(--primary);">Filtros de Análisis</h3>
                 <div class="filter-group">
-                    <label class="filter-label" for="contract-filter">Contrato o Producto:</label>
+                    <label class="filter-label" for="contract-filter">Acción de conversión:</label>
                     <select id="contract-filter" class="select-input" onchange="applyFilters()">
                         <option value="all">-- Todos los Contratos --</option>
                     </select>
@@ -648,6 +649,24 @@ function resetFilters() {
     10
 );
 
+const contratoSinFiltro =
+    document.getElementById('contract-filter').value === 'all';
+
+const campanaSinFiltro =
+    document.getElementById('campaign-filter').value === 'all';
+
+const filasGrafico = isCampanaView
+    ? (
+        contratoSinFiltro && campanaSinFiltro
+            ? [...data]
+                .sort((a, b) => b.gclid - a.gclid)
+                .slice(0, 5)
+            : data
+      )
+    : data.slice(0, 8); // Mantiene el límite actual en Vista General
+
+const filasGraficoSet = new Set(filasGrafico);
+
 
             if (data.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${isCampanaView ? 6 : 5}" style="text-align: center; color: var(--text-light);">No se encontraron registros.</td></tr>`;
@@ -668,7 +687,7 @@ function resetFilters() {
                     }
                     tbody.appendChild(tr);
 
-                    if (chartList.children.length < 8) {
+                    if (filasGraficoSet.has(item)) {
     const displayName = isCampanaView ? item.campana : item.contrato;
     const gclidWidth = (Number(item.gclid) || 0) / maxGclidVal * 100;
     const logsWidth = (Number(item.logs) || 0) / maxGclidVal * 100;
@@ -1271,43 +1290,50 @@ def exportar_excel_visual(df_res, df_camp):
     print("✔️ Archivo Excel visual generado.")
 
 def actualizar_dashboard(df_res, df_camp):
-    print("🌐 Sincronizando datos con el Dashboard Interactivo...")
-    
-    # 1. Transformación limpia a registros dict
-    res_list = []
-    for idx, row in df_res.iterrows():
-        res_list.append({
-            "id": idx + 1,
-            "contrato": str(row["Contrato"]),
+    print("🌐 Generando el dashboard con los datos procesados...")
+    print("Plantilla:", os.path.abspath(PLANTILLA_HTML))
+
+    acciones = [
+        {
+            "action": str(row["Contrato"]),
             "gclid": int(row["GCLID"]),
             "logs": int(row["LOGS"]),
-            "ratio": float(row["Ratio"])
-        })
-        
-    camp_list = []
-    for idx, row in df_camp.iterrows():
-        camp_list.append({
-            "contrato": str(row["Contrato"]),
-            "campana": str(row["Campana"]),
+        }
+        for _, row in df_res.iterrows()
+    ]
+
+    campanas = [
+        {
+            "action": str(row["Contrato"]),
+            "campaign": str(row["Campana"]),
             "gclid": int(row["GCLID"]),
             "logs": int(row["LOGS"]),
-            "ratio": float(row["Ratio"])
-        })
+        }
+        for _, row in df_camp.iterrows()
+    ]
 
-    # 2. Generar el script de inyección de datos puro (sin comentarios que estorben)
-    str_js_res = f"const dataResultados = {json.dumps(res_list, ensure_ascii=False, indent=12)};"
-    str_js_camp = f"const dataCampanas = {json.dumps(camp_list, ensure_ascii=False, indent=12)};"
+    with open(PLANTILLA_HTML, "r", encoding="utf-8") as archivo:
+        html = archivo.read()
 
-    # 3. Reemplazar usando marcas exactas en el HTML_TEMPLATE original
-    html_content = HTML_TEMPLATE
-    html_content = html_content.replace("// INSERT_DATA_RESULTADOS_HERE", str_js_res)
-    html_content = html_content.replace("// INSERT_DATA_CAMPANAS_HERE", str_js_camp)
+    reemplazos = {
+        "__DATA_RESULTADOS__": json.dumps(acciones, ensure_ascii=False),
+        "__DATA_CAMPANAS__": json.dumps(campanas, ensure_ascii=False),
+    }
 
-    # 4. Guardar archivo final
-    with open(DASHBOARD_SALIDA, "w", encoding="utf-8") as f:
-        f.write(html_content)
+    for marcador, datos in reemplazos.items():
+        if marcador not in html:
+            raise ValueError(
+                f"No se encuentra {marcador} en: {PLANTILLA_HTML}"
+            )
+        html = html.replace(marcador, datos)
 
-    print(f"✔️ ¡Dashboard actualizado con éxito como '{DASHBOARD_SALIDA}'!")
+    with open(DASHBOARD_SALIDA, "w", encoding="utf-8") as archivo:
+        archivo.write(html)
+
+    print(f"✔️ Dashboard generado: {DASHBOARD_SALIDA}")
+
+
+
 
 # =====================================================================
 # EJECUCIÓN PRINCIPAL
