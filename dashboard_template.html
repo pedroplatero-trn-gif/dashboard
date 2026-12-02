@@ -40,8 +40,120 @@ function renderCampaigns(){const a=campAction.value,c=campFilter.value,matching=
 function monthlyKPIs(){const g=months.reduce((s,x)=>s+x.gclid,0),l=months.reduce((s,x)=>s+x.logs,0),alerts=months.filter(x=>x.gclid&&(x.logs/x.gclid*100<90||x.logs/x.gclid*100>105)).length;$('periodLabel').textContent='Enero–noviembre de 2026';$('k1label').textContent='GCLID acumulado';$('k1desc').textContent='Acumulado enero–noviembre de 2026';$('k2label').textContent='LOGS acumulados';$('k2desc').textContent='Acumulado enero–noviembre de 2026';$('k3label').textContent='Cobertura LOGS / GCLID';$('k3desc').textContent='LOGS acumulados ÷ GCLID acumulado';$('k4label').textContent='Meses fuera de rango';$('k4desc').textContent=`LOGS / GCLID fuera del 90 %–105 % · ${months.length} meses`;$('k1').textContent=fmt(g);$('k2').textContent=fmt(l);$('k3').textContent=pct(100*l/g);$('k4').textContent=fmt(alerts)}
 function csvExport(){const active=document.querySelector('.view.active').id;let rows,headers,name;if(active==='general'){rows=actions.filter(x=>actionFilter.value==='all'||x.action===actionFilter.value);headers=['Acción de conversión','LINK con GCLID','LOGS','Cobertura %'];name='naturgy_vista_general.csv'}else{const ac=campAction.value,ca=campFilter.value;rows=campaigns.filter(x=>(ac==='all'||x.action===ac)&&(ca==='all'||x.campaign===ca));headers=['Acción de conversión','Campaña','LINK con GCLID','LOGS','Cobertura %'];name='naturgy_campanas.csv'}const esc=v=>'"'+String(v).replaceAll('"','""')+'"';const rowsOut=[headers,...rows.map(r=>active==='general'?[r.action,r.gclid,r.logs,coverage(r).toFixed(1)]:[r.action,r.campaign,r.gclid,r.logs,coverage(r).toFixed(1)])];const url=URL.createObjectURL(new Blob(['\ufeff'+rowsOut.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 const W=660,H=235,L=52,R=14,T=14,B=33;function drawLine(id,series,percent=false){const vals=series.flatMap(s=>s.values),max=percent?Math.max(125,Math.ceil(Math.max(...vals)/25)*25):Math.ceil(Math.max(...vals)/500)*500,ticks=percent?Array.from({length:Math.floor(max/25)+1},(_,i)=>25*i):[0,.25,.5,.75,1].map(q=>Math.round(max*q)),x=i=>L+i*(W-L-R)/(months.length-1),y=v=>T+(H-T-B)*(1-v/max);let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Gráfico mensual interactivo">`;ticks.forEach(v=>svg+=`<line class="gridline" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text class="axis" x="${L-7}" y="${y(v)+3}" text-anchor="end">${percent?v+'%':fmt(v)}</text>`);months.forEach((m,i)=>svg+=`<text class="monthlabel" x="${x(i)}" y="${H-9}" text-anchor="middle">${m.m}</text>`);series.forEach(s=>{svg+=`<polyline class="line" stroke="${s.color}" points="${s.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;s.values.forEach((v,i)=>{const value=percent?pct(v):new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(v);svg+=`<circle class="point" tabindex="0" role="img" aria-label="${months[i].m} 2026 · ${s.name}: ${value}" cx="${x(i)}" cy="${y(v)}" r="4.2" fill="${s.color}" data-month="${months[i].m}" data-series="${s.name}" data-value="${value}"><title>${months[i].m} · ${s.name}: ${value}</title></circle>`})});svg+='</svg>';$(id).innerHTML=svg}
-function drawBars(){const max=Math.ceil(Math.max(...months.flatMap(x=>[x.logs,x.gads]))/500)*500,group=(W-L-R)/months.length,bw=Math.min(15,group*.23),y=v=>T+(H-T-B)*(1-v/max);let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Barras mensuales interactivas de LOGS y Google Ads">`;[0,.25,.5,.75,1].forEach(q=>{const v=Math.round(max*q);svg+=`<line class="gridline" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text class="axis" x="${L-7}" y="${y(v)+3}" text-anchor="end">${fmt(v)}</text>`});months.forEach((m,i)=>{const c=L+group*(i+.5);svg+=`<text class="monthlabel" x="${c}" y="${H-9}" text-anchor="middle">${m.m}</text>`;[['LOGS',m.logs,'#e31b23',c-bw-1],['Google Ads',m.gads,'#3672bd',c+1]].forEach(([name,v,color,x])=>{const value=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(v),height=H-T-B-(y(v)-T);svg+=`<rect class="bar" tabindex="0" role="img" aria-label="${m.m} 2026 · ${name}: ${value}" x="${x}" y="${y(v)}" width="${bw}" height="${height}" rx="2" fill="${color}" data-month="${m.m}" data-series="${name}" data-value="${value}"><title>${m.m} · ${name}: ${value}</title></rect>`})});svg+='</svg>';$('#chartLogs').innerHTML=svg}
-function renderMonthly(){drawLine('chartLink',[{name:'LINK total',values:months.map(x=>x.link),color:'#e31b23'},{name:'LINK con GCLID',values:months.map(x=>x.gclid),color:'#3672bd'}]);drawLine('chartGclid',[{name:'LINK con GCLID / LINK sin CE',values:months.map(x=>x.gclidRate),color:'#008d78'}],true);drawBars();drawLine('chartGads',[{name:'Google Ads / LOGS',values:months.map(x=>x.gadsRate),color:'#008d78'}],true)}
+function drawBars() {
+    const target = document.getElementById('chartLogs');
+
+    if (!target) {
+        console.error('Falta el contenedor HTML #chartLogs');
+        return;
+    }
+
+    const values = months.flatMap(item => [item.logs, item.gads]);
+    const maxValue = Math.max(1, Math.ceil(Math.max(...values) / 500) * 500);
+
+    const W = 660;
+    const H = 235;
+    const L = 52;
+    const R = 14;
+    const T = 14;
+    const B = 33;
+    const plotH = H - T - B;
+    const groupW = (W - L - R) / months.length;
+    const barW = Math.min(15, groupW * 0.23);
+    const y = value => T + plotH * (1 - value / maxValue);
+
+    let svg = `
+        <svg class="chart"
+             viewBox="0 0 ${W} ${H}"
+             role="group"
+             aria-label="LOGS y conversiones de Google Ads por mes">
+    `;
+
+    [0, .25, .5, .75, 1].forEach(fraction => {
+        const value = Math.round(maxValue * fraction);
+
+        svg += `
+            <line class="gridline"
+                  x1="${L}" y1="${y(value)}"
+                  x2="${W - R}" y2="${y(value)}"></line>
+            <text class="axis"
+                  x="${L - 7}" y="${y(value) + 3}"
+                  text-anchor="end">${fmt(value)}</text>
+        `;
+    });
+
+    months.forEach((item, index) => {
+        const center = L + groupW * (index + .5);
+
+        svg += `
+            <text class="monthlabel"
+                  x="${center}" y="${H - 9}"
+                  text-anchor="middle">${item.m}</text>
+        `;
+
+        [
+            {name: 'LOGS', value: item.logs, color: '#e31b23', x: center - barW - 1},
+            {name: 'Google Ads', value: item.gads, color: '#3672bd', x: center + 1}
+        ].forEach(series => {
+            const height = plotH * series.value / maxValue;
+            const valueLabel = new Intl.NumberFormat('es-ES', {
+                maximumFractionDigits: 2
+            }).format(series.value);
+
+            svg += `
+                <rect class="bar"
+                      tabindex="0"
+                      role="img"
+                      aria-label="${item.m} 2026 · ${series.name}: ${valueLabel}"
+                      x="${series.x}"
+                      y="${y(series.value)}"
+                      width="${barW}"
+                      height="${height}"
+                      rx="2"
+                      fill="${series.color}"
+                      data-month="${item.m}"
+                      data-series="${series.name}"
+                      data-value="${valueLabel}">
+                    <title>${item.m} · ${series.name}: ${valueLabel}</title>
+                </rect>
+            `;
+        });
+    });
+
+    svg += '</svg>';
+    target.innerHTML = svg;
+}
+function renderMonthly() {
+    const charts = [
+        ['Conversiones LINK', () => drawLine('chartLink', [
+            {name: 'LINK total', values: months.map(x => x.link), color: '#e31b23'},
+            {name: 'LINK con GCLID', values: months.map(x => x.gclid), color: '#3672bd'}
+        ])],
+
+        ['Proporción LINK con GCLID', () => drawLine('chartGclid', [
+            {name: 'LINK con GCLID / LINK sin CE',
+             values: months.map(x => x.gclidRate),
+             color: '#008d78'}
+        ], true)],
+
+        ['LOGS y Google Ads', drawBars],
+
+        ['Cobertura Google Ads / LOGS', () => drawLine('chartGads', [
+            {name: 'Google Ads / LOGS',
+             values: months.map(x => x.gadsRate),
+             color: '#008d78'}
+        ], true)]
+    ];
+
+    charts.forEach(([name, draw]) => {
+        try {
+            draw();
+        } catch (error) {
+            console.error(`Error al dibujar «${name}»:`, error);
+        }
+    });
+}
+
 const tip=$('tooltip');function showTip(el,e){tip.innerHTML=`<b>${el.dataset.month} 2026</b><br>${el.dataset.series}: ${el.dataset.value}`;tip.style.display='block';const b=el.getBoundingClientRect();let px=e.clientX||b.left+b.width/2,py=e.clientY||b.top,left=px+12,top=py+12,r=tip.getBoundingClientRect();if(left+r.width>innerWidth-6)left=px-r.width-12;if(top+r.height>innerHeight-6)top=py-r.height-12;tip.style.left=Math.max(6,left)+'px';tip.style.top=Math.max(6,top)+'px'}document.addEventListener('pointerover',e=>{const p=e.target.closest('[data-series]');if(p)showTip(p,e)});document.addEventListener('pointermove',e=>{const p=document.querySelector('[data-series]:hover');if(p)showTip(p,e)});document.addEventListener('pointerout',e=>{if(e.target.closest('[data-series]'))tip.style.display='none'});document.addEventListener('focusin',e=>{const p=e.target.closest('[data-series]');if(p)showTip(p,{})});document.addEventListener('focusout',e=>{if(e.target.closest('[data-series]'))tip.style.display='none'});
 function initializeDashboard() {
     // Conecta los filtros de cada vista.
