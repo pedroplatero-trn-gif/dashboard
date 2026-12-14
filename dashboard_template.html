@@ -2,230 +2,366 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Naturgy · Auditoría de conversiones</title>
+<title>Auditoría de conversiones · Havas × Naturgy</title>
 <style>
-:root{--ink:#18231f;--muted:#66756e;--line:#e1e8e2;--bg:#f3f6f3;--card:#fff;--red:#e31b23;--teal:#008d78;--blue:#3672bd;--green:#177447;--amber:#956000;--danger:#b32732;--shadow:0 7px 22px rgba(23,43,32,.045)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,select{font:inherit}
-/* Header corporativo: el logo queda limitado dentro de la cabecera, nunca como fondo */
-.site-header{width:100%;min-height:96px;padding:12px clamp(22px,3.5vw,66px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:2;overflow:hidden}.header-brand{display:flex;align-items:center;min-width:0;gap:22px}.havas-logo{display:block!important;width:120px!important;min-width:120px!important;max-width:120px!important;height:44px!important;max-height:44px!important;object-fit:contain;object-position:left center;flex:0 0 120px}.header-divider{width:2px;height:62px;flex:0 0 2px;background:#e2e8f0}.header-title{font-size:23px;line-height:1.2;color:#111}.client-badge{flex:none;padding:10px 21px;border:1px solid #dce5ed;border-radius:28px;background:#f8fafc;color:#111;font-size:17px;font-weight:750}
-.wrap{max-width:1560px;margin:auto;padding:26px 24px 50px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:19px}.eyebrow{color:var(--teal);font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.intro h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;line-height:1.1;margin:5px 0}.intro p{max-width:800px;color:var(--muted);font-size:13px;margin:8px 0 0}.period{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;color:var(--muted);font-size:11px}.period b{color:var(--ink)}.explain{padding:13px 16px;margin:0 0 17px;border-left:4px solid var(--red);border-radius:0 10px 10px 0;background:#f8fafc;color:#33423b;font-size:12px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.kpi{position:relative;overflow:hidden;padding:17px 19px}.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}.kpi.alert:before{background:#d2941d}.label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.value{font-size:30px;font-weight:850;letter-spacing:-.04em;margin:6px 0 2px}.desc{font-size:11px;color:var(--muted)}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:17px;overflow:auto}.tab{white-space:nowrap;border:0;border-bottom:3px solid transparent;background:transparent;padding:11px 16px;color:var(--muted);font-weight:750;cursor:pointer}.tab.active{color:var(--ink);border-color:var(--red)}.tab:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #79bba9;outline-offset:2px}.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px}.side{height:max-content;padding:19px}.side h2{font-size:14px;margin:0 0 16px}.field{margin-bottom:13px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:5px}.field select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:10px}.side-note{margin-top:15px;padding:12px;border-radius:9px;background:#f1f5f1;color:var(--muted);font-size:11px}.side-note b{color:var(--ink)}.main{padding:20px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.head h2{font-size:19px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}.btn{border:0;border-radius:8px;background:var(--ink);color:#fff;padding:10px 14px;font-size:11px;font-weight:800;cursor:pointer}.btn:hover{background:#35433c}.legend{margin:15px 0;border:1px solid var(--line);border-radius:11px;background:#fafcf9;padding:14px 15px}.legend-title{font-size:12px;font-weight:850}.legend-copy{font-size:11px;color:var(--muted);margin:3px 0 9px}.legend-items{display:flex;gap:8px 22px;flex-wrap:wrap}.legend-item{display:flex;align-items:center;gap:7px;font-size:11px}.swatch{width:10px;height:10px;border-radius:3px;flex:none}.formula{display:inline-block;padding:4px 7px;border-radius:5px;background:#edf2ee;margin-top:9px;font:10px ui-monospace,monospace;color:#405148}.states{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;font-size:9px;font-weight:850;white-space:nowrap}.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.good{background:#e8f5ed;color:var(--green)}.warn{background:#fff4de;color:var(--amber)}.bad{background:#fdebed;color:var(--danger)}.chartbox{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}.chart-title{font-size:12px;font-weight:850;margin-bottom:3px}.chart-caption{font-size:10px;color:var(--muted);margin-bottom:8px}.barrow{display:grid;grid-template-columns:minmax(150px,1fr) 1.5fr minmax(140px,.85fr);align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #edf1ed}.barrow:last-child{border:0}.barname{font-size:11px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tracks{display:grid;gap:4px}.track{height:7px;border-radius:8px;background:#e9eeea;overflow:hidden}.fill{height:100%;border-radius:8px}.barvalue{text-align:right;font-size:10px;color:var(--muted);white-space:nowrap}.barvalue b{color:var(--ink)}.tablehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:12px 0 7px}.tablehead strong{font-size:12px}.tablehead span,.foot{font-size:10px;color:var(--muted)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:690px}th{padding:10px;background:#f0f4f0;color:#53635a;text-align:left;text-transform:uppercase;letter-spacing:.05em;font-size:9px}td{padding:10px;border-bottom:1px solid var(--line);font-size:11px;vertical-align:top}.num,th.num{text-align:right}td:last-child,th:last-child{text-align:center}.empty{text-align:center;color:var(--muted);padding:22px}.foot{margin-top:10px}.monthhead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:14px}.monthhead h2{font-size:22px;margin:3px 0}.monthhead p{font-size:12px;color:var(--muted);margin:0;max-width:760px}.monthgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mcard{padding:16px;min-width:0}.mcard h3{font-size:14px;margin:0}.mcard .desc{font-size:11px;color:var(--muted);margin:3px 0 8px}.chart{width:100%;height:auto;display:block}.gridline{stroke:#e6ece7;stroke-width:1}.axis{fill:#708078;font:10px system-ui}.monthlabel{fill:#66766e;font:10px system-ui}.line{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.point,.bar{cursor:pointer;stroke:#fff;stroke-width:1.5}.point:focus,.bar:focus{outline:none;stroke:#111;stroke-width:3}.chartlegend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:3px}.chartlegend span{display:inline-flex;align-items:center;gap:5px}.chartlegend i{width:8px;height:8px;border-radius:50%;display:inline-block}.explain-line{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;color:#52625a;font-size:10px}.tooltip{display:none;position:fixed;z-index:20;pointer-events:none;background:#19251f;color:#fff;padding:8px 10px;border-radius:7px;font-size:11px;box-shadow:0 5px 20px #0003}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.monthgrid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.side h2,.side-note{grid-column:1/-1}.field{margin:0}}
-@media(max-width:700px){.site-header{min-height:76px;padding:10px 16px;gap:12px}.header-brand{gap:12px}.havas-logo{width:90px!important;min-width:90px!important;max-width:90px!important;height:34px!important;max-height:34px!important;flex-basis:90px}.header-divider{height:42px}.header-title{font-size:15px}.client-badge{padding:6px 10px;font-size:12px}}
-@media(max-width:600px){.wrap{padding:18px 12px 38px}.intro{display:block}.period{display:inline-block;margin-top:10px}.kpis{gap:8px}.kpi{padding:12px}.value{font-size:23px}.label{font-size:8px}.desc{font-size:9px}.side{display:block;padding:14px}.field{margin-bottom:11px}.main{padding:14px}.head{display:block}.head .btn{margin-top:9px}.barrow{grid-template-columns:1fr 1fr;gap:6px}.barvalue{grid-column:2;text-align:left}.monthhead{display:block}.monthhead .period{margin-top:9px}}
+:root{--bg:#101715;--rail:#0b100e;--panel:#18211e;--line:#2d3933;--ink:#f1f5f2;--muted:#9ba8a0;--red:#ed2731;--green:#76d6a1;--green2:#23865b;--amber:#e9b85c;--radius:14px;--shadow:0 14px 40px #0002}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}button,select{font:inherit}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:3px}.rail{position:fixed;inset:0 auto 0 0;width:76px;background:var(--rail);border-right:1px solid #26312b;display:flex;flex-direction:column;align-items:center;padding:15px 0;z-index:4}.rail-brand{width:56px;height:42px;margin-bottom:31px;border:1px solid #3a4941;border-radius:11px;display:grid;place-items:center;background:#fff;overflow:hidden}.rail-brand img{width:47px;height:30px;object-fit:contain}.rail-btn{width:42px;height:42px;margin:5px 0;border:0;border-radius:11px;background:transparent;color:#829087;cursor:pointer;display:grid;place-items:center}.rail-btn svg{width:18px;height:18px}.rail-btn:hover,.rail-btn.active{background:#202b26;color:#fff}.rail-btn.active{box-shadow:inset 3px 0 var(--red)}.rail-bottom{margin-top:auto;color:#718078;font-size:9px;writing-mode:vertical-rl;letter-spacing:.15em}.main{margin-left:76px;max-width:1700px;padding:0 40px 42px}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:14px;min-width:0}.logo{display:block;width:112px;height:40px;object-fit:contain;object-position:left center}.sep{height:32px;width:1px;background:var(--line)}.brand-name b{font-size:12px}.brand-name small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;margin-top:3px}.topright{display:flex;align-items:center;gap:13px}.live{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:9px;letter-spacing:.07em}.live i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}.client{padding:8px 11px;border:1px solid var(--line);border-radius:8px;color:#d9e2dc;font-size:9px}.hero{padding:28px 0 20px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:end}.eyebrow{color:var(--green);font-size:9px;text-transform:uppercase;letter-spacing:.19em;font-weight:850}.hero h1{margin:7px 0 6px;font-size:clamp(29px,4vw,45px);letter-spacing:-.06em;line-height:1.03}.hero h1 em{font-style:normal;color:var(--red)}.hero p{margin:0;color:var(--muted);font-size:11px}.month-control{display:grid;grid-template-columns:auto minmax(160px,1fr);align-items:center;gap:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-width:270px}.month-control label{grid-row:1/span 2;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em}.month-control select,.filter{border:1px solid var(--line);border-radius:7px;background:#25312b;color:var(--ink);padding:8px 10px;font-size:10px;font-weight:700}.period-note{font-size:9px;color:var(--amber)}.notice{padding:10px 13px;border:1px solid #493437;border-left:3px solid var(--red);border-radius:9px;color:#bac4bd;background:#171e1b;font-size:10px;margin-bottom:17px}.summary-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel);margin-bottom:17px;box-shadow:var(--shadow)}.metric{padding:14px 17px;min-width:0}.metric+.metric{border-left:1px solid var(--line)}.metric-label{font-size:8px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:800}.metric-value{font-size:25px;font-weight:850;letter-spacing:-.045em;margin:6px 0 1px;white-space:nowrap}.metric-meta{font-size:9px;color:var(--muted)}.metric:first-child .metric-value{color:#ff6269}.metric:nth-child(3) .metric-value{color:var(--green)}.tabs{display:flex;gap:5px;align-items:center;margin:0 0 14px;border-bottom:1px solid var(--line);overflow:auto}.tab{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:800;padding:12px 14px;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent}.tab.active{color:var(--ink);border-color:var(--red)}.tab .badge{display:inline-block;background:#26332d;border-radius:5px;padding:2px 5px;margin-left:5px;font-size:8px;color:#c3cec6}.content{display:none}.content.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:13px;margin:7px 0 12px}.section-head h2{font-size:18px;letter-spacing:-.035em;margin:0}.section-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.tools{display:flex;gap:8px;align-items:center}.btn{border:1px solid #3a4840;border-radius:8px;background:#202b26;color:var(--ink);padding:8px 11px;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap}.btn:hover{background:#2a3830}.btn.red{background:var(--red);border-color:var(--red);color:white}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(265px,.8fr);gap:12px}.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:15px;min-width:0;box-shadow:var(--shadow)}.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.card-head h3{margin:0;font-size:11px}.card-head p{margin:3px 0 0;color:var(--muted);font-size:9px}.tag{font-size:8px;padding:4px 7px;border-radius:99px;color:var(--green);background:#1b382b;white-space:nowrap;font-weight:800}.tag.partial{color:var(--amber);background:#382f1d}.action-chart{display:grid;gap:13px;padding:5px 2px 2px}.action-row{display:grid;grid-template-columns:minmax(95px,1fr) minmax(100px,1.5fr) 112px;gap:10px;align-items:center}.action-name{font-size:9px;color:#dce4de;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dual{display:grid;gap:4px}.track{height:6px;background:#2b3831;border-radius:9px;overflow:hidden}.track i{height:100%;display:block;border-radius:inherit}.track .g{background:var(--red)}.track .l{background:var(--green2)}.pair{text-align:right;color:var(--muted);font-size:8px;white-space:nowrap}.pair b{color:var(--ink)}.chart-legend,.year-legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:8px;margin-top:13px}.chart-legend i,.year-legend i{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:5px}.coverage-list{display:grid;gap:1px}.coverage-row{padding:10px 0;border-bottom:1px solid #2b3731}.coverage-row:last-child{border:0}.coverage-top,.coverage-foot{display:flex;justify-content:space-between;gap:10px}.coverage-top{font-size:9px}.coverage-top span,.coverage-foot{color:var(--muted)}.coverage-top b{font-size:10px}.meter{height:5px;background:#2a3730;border-radius:9px;margin-top:7px;overflow:hidden}.meter i{display:block;height:100%;background:var(--green);border-radius:inherit}.meter.warn i{background:var(--amber)}.coverage-foot{font-size:8px;margin-top:4px}.table-card{margin-top:12px}.table-toolbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.table-toolbar strong{font-size:10px}.table-toolbar span{color:var(--muted);font-size:8px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:610px}th{background:#202b26;color:#9daaa2;text-align:left;font-size:8px;text-transform:uppercase;letter-spacing:.08em;padding:9px 11px;white-space:nowrap}td{padding:9px 11px;border-top:1px solid #2b3731;font-size:9px;vertical-align:middle}tbody tr:hover{background:#1c2823}.num{text-align:right;font-variant-numeric:tabular-nums}.state{font-size:8px;font-weight:850;white-space:nowrap}.state:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 5px 1px 0;background:currentColor}.state.ok{color:var(--green)}.state.warn{color:var(--amber)}.state.bad{color:#ff858a}.empty{text-align:center;color:var(--muted);padding:20px}.foot{color:var(--muted);font-size:8px;margin-top:9px}.campaign-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:12px}.filter-card h3{font-size:10px;margin:0 0 13px}.field{margin:0 0 11px}.field label{display:block;font-size:8px;color:var(--muted);margin-bottom:5px}.field select{width:100%;padding:8px;background:#202b26;color:var(--ink);border:1px solid var(--line);border-radius:7px;font-size:9px}.hint{background:#202a25;padding:10px;border-radius:8px;color:var(--muted);font-size:8px;margin-top:13px}.campaign-bars{display:grid;gap:11px;margin:13px 0 16px}.campbar{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,1.4fr) 104px;gap:9px;align-items:center}.campbar .name{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.campbar .vals{text-align:right;color:var(--muted);font-size:8px}.campbar .vals b{color:var(--ink)}.daily-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.daily-kpi{padding:10px;background:#202b26;border:1px solid #2a3730;border-radius:9px}.daily-kpi span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.06em}.daily-kpi b{display:block;font-size:17px;margin-top:4px}.daily-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px}.source-note{font-size:9px;color:var(--muted);line-height:1.8}.source-note b{color:#e5ece7}.monthly-card{padding:17px}.year-chart{width:100%;height:auto;display:block}.year-legend{font-size:9px}.footer{border-top:1px solid var(--line);margin-top:21px;padding-top:12px;display:flex;justify-content:space-between;gap:12px;color:#75827a;font-size:8px}.footer b{color:#b9c3bd}.hidden{display:none!important}.no-data{border:1px dashed #405047;border-radius:8px;color:var(--muted);padding:18px;text-align:center;font-size:9px}@media(max-width:950px)
+{.main{padding:0 22px 35px}.layout{grid-template-columns:1fr}.coverage-list{display:grid;grid-template-columns:repeat(2,1fr);column-gap:16px}.campaign-layout{grid-template-columns:1fr}.filter-card{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.filter-card h3,.filter-card .hint{grid-column:1/-1}.field{margin:0}.daily-layout{grid-template-columns:1fr}}@media(max-width:650px){.rail{width:54px}.rail-brand{width:42px;height:34px}.rail-brand img{width:36px;height:26px}.rail-btn{width:38px;height:38px}.main{margin-left:54px;padding:0 13px 28px}.top{height:63px}.logo{width:82px;height:32px}.brand{gap:9px}.brand-name b{font-size:9px}.brand-name small{font-size:7px}.client{display:none}.hero{display:block;padding:22px 0 16px}.hero h1{font-size:32px}.month-control{margin-top:14px;min-width:100%;grid-template-columns:auto 1fr}.summary-strip{grid-template-columns:repeat(2,1fr)}.metric{padding:11px}.metric:nth-child(3){border-left:0;border-top:1px solid var(--line)}.metric:nth-child(4){border-top:1px solid var(--line)}.metric-value{font-size:21px}.tab{padding:11px 9px;font-size:9px}.section-head{display:block}.tools{margin-top:9px}.card{padding:12px}.action-row{grid-template-columns:minmax(75px,1fr) minmax(70px,1.2fr);gap:7px}.action-row .pair{grid-column:2;text-align:left}.coverage-list{grid-template-columns:1fr}.filter-card{display:block}.filter-card h3{margin-bottom:12px}.field{margin-bottom:10px}.daily-kpis{gap:5px}.daily-kpi{padding:8px}.daily-kpi b{font-size:14px}.footer{display:block}.footer span{display:block;margin-top:5px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}} .monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.monthly-card h3 {
+  margin: 0 0 3px;
+  font-size: 11px;
+}
+
+.monthly-card > p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.monthly-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.monthly-gridline {
+  stroke: #2b3932;
+  stroke-width: 1;
+}
+
+.monthly-axis,
+.monthly-month {
+  fill: var(--muted);
+  font: 10px system-ui, sans-serif;
+}
+
+.monthly-line {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.monthly-point,
+.monthly-bar {
+  stroke: var(--panel);
+  stroke-width: 1.5;
+  cursor: crosshair;
+}
+
+.monthly-point:focus,
+.monthly-bar:focus {
+  outline: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.monthly-tooltip {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 280px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #e8efe9;
+  color: #17211b;
+  box-shadow: 0 8px 24px #0005;
+  font-size: 10px;
+}
+
+.monthly-tooltip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+@media (max-width: 760px) {
+  .monthly-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
-<body>
-<header class="site-header"><div class="header-brand"><img class="havas-logo" src="havas-logo.png" alt="HAVAS"><span class="header-divider" aria-hidden="true"></span><strong class="header-title">Auditor de Conversiones (GCLID vs LOGS)</strong></div><span class="client-badge">Cliente: Naturgy Energía</span></header>
-<main class="wrap">
-<section class="intro"><div><div class="eyebrow">Dashboard de conversiones · Naturgy</div><h1>Seguimiento de conversiones</h1><p>Compara las conversiones LINK con identificador de clic (GCLID) con las confirmadas por Naturgy en sus LOGS. Las definiciones están junto a cada métrica y gráfico.</p></div><div class="period"><b>Periodo analizado</b><br><span id="periodLabel">Noviembre de 2026</span></div></section>
-<div class="explain">Este reporte audita la discrepancia entre las conversiones registradas en LINK con GCLID y las confirmadas en los LOGS internos de Naturgy.</div>
-<section class="kpis" aria-label="Indicadores"><article class="kpi"><div class="label" id="k1label">LINK con GCLID</div><div class="value" id="k1">—</div><div class="desc" id="k1desc">Conversiones de enlace con identificador de clic</div></article><article class="kpi"><div class="label" id="k2label">LOGS confirmados</div><div class="value" id="k2">—</div><div class="desc" id="k2desc">Conversiones registradas por Naturgy</div></article><article class="kpi"><div class="label" id="k3label">Cobertura LOGS / LINK</div><div class="value" id="k3">—</div><div class="desc" id="k3desc">LOGS ÷ LINK con GCLID</div></article><article class="kpi alert"><div class="label" id="k4label">Registros fuera de rango</div><div class="value" id="k4">—</div><div class="desc" id="k4desc">Fuera del intervalo óptimo del 90 % al 105 %</div></article></section>
-<nav class="tabs" aria-label="Secciones"><button class="tab active" data-view="general">Vista General</button><button class="tab" data-view="campaigns">Desglose por Campañas</button><button class="tab" data-view="monthly">Evolutivo Mensual</button></nav>
-<section id="general" class="view active"><div class="layout"><aside class="card side"><h2>Filtros de análisis</h2><div class="field"><label for="actionFilter">Acción de conversión</label><select id="actionFilter"><option value="all">Todas las acciones</option></select></div><div class="side-note"><b>Cómo leer la cobertura</b><br>Indica cuántas conversiones figuran en LOGS por cada 100 LINK con GCLID. El intervalo esperado es del 90 % al 105 %.</div></aside><article class="card main"><div class="head"><div><h2>Comparación por acción de conversión</h2><div class="sub">Volumen de conversiones y proporción confirmada en los registros de Naturgy.</div></div><button class="btn export">Exportar datos (CSV)</button></div><div class="legend"><div class="legend-title">Guía de lectura</div><div class="legend-copy">Las barras comparan el volumen de ambas fuentes; el porcentaje muestra qué parte de LINK con GCLID aparece también en LOGS.</div><div class="legend-items"><span class="legend-item"><i class="swatch" style="background:var(--red)"></i><b>LINK con GCLID</b> · enlace con identificador de clic</span><span class="legend-item"><i class="swatch" style="background:var(--ink)"></i><b>LOGS</b> · conversiones confirmadas por Naturgy</span></div><span class="formula">Cobertura = LOGS ÷ LINK con GCLID × 100</span><div class="states"><span class="pill good">Óptimo · 90 %–105 %</span><span class="pill warn">Desviado · desviación moderada</span><span class="pill bad">Crítico · desviación alta</span></div></div><div class="chartbox"><div class="chart-title">Comparación visual</div><div class="chart-caption">Las barras muestran las primeras acciones. La tabla contiene todas las acciones filtradas.</div><div id="generalBars"></div></div><div class="tablehead"><strong>Detalle por acción de conversión</strong><span id="generalCount"></span></div><div class="tablewrap"><table><thead><tr><th>Acción de conversión</th><th class="num">LINK con GCLID</th><th class="num">LOGS confirmados</th><th class="num">Cobertura</th><th>Estado</th></tr></thead><tbody id="generalRows"></tbody></table></div><div class="foot">La cobertura general se calcula sobre los totales agregados; no es el promedio simple de las tasas por acción.</div></article></div></section>
-<section id="campaigns" class="view"><div class="layout"><aside class="card side"><h2>Filtros de análisis</h2><div class="field"><label for="campAction">Acción de conversión</label><select id="campAction"><option value="all">Todas las acciones</option></select></div><div class="field"><label for="campFilter">Campaña</label><select id="campFilter"><option value="all">Todas las campañas</option></select></div><button class="btn" id="reset">Restablecer filtros</button><div class="side-note"><b>Cómo funciona el top 5</b><br>Sin filtros, el top 5 se aplica solo al gráfico. La tabla, los KPI y la exportación incluyen todas las filas. Con filtros activos, el gráfico enseña todas las coincidencias.</div></aside><article class="card main"><div class="head"><div><h2>Desglose por campañas</h2><div class="sub">Explora el rendimiento por campaña y acción de conversión.</div></div><button class="btn export">Exportar datos (CSV)</button></div><div class="legend"><div class="legend-title">Guía de lectura</div><div class="legend-copy">El porcentaje compara los LOGS confirmados con las conversiones LINK con GCLID de la campaña.</div><div class="legend-items"><span class="legend-item"><i class="swatch" style="background:var(--red)"></i><b>LINK con GCLID</b> · conversiones identificadas</span><span class="legend-item"><i class="swatch" style="background:var(--ink)"></i><b>LOGS</b> · conversiones confirmadas por Naturgy</span></div><span class="formula">Cobertura = LOGS ÷ LINK con GCLID × 100</span><div class="states"><span class="pill good">Óptimo · 90 %–105 %</span><span class="pill warn">Desviado · desviación moderada</span><span class="pill bad">Crítico · desviación alta</span></div></div><div class="chartbox"><div class="chart-title">Campañas con mayor volumen</div><div class="chart-caption" id="campaignChartNote">Vista inicial: top 5 campañas por LINK con GCLID.</div><div id="campaignBars"></div></div><div class="tablehead"><strong>Detalle completo de campañas</strong><span id="campaignCount"></span></div><div class="tablewrap"><table><thead><tr><th>Acción de conversión</th><th>Campaña</th><th class="num">LINK con GCLID</th><th class="num">LOGS</th><th class="num">Cobertura</th><th>Estado</th></tr></thead><tbody id="campaignRows"></tbody></table></div><div class="foot" id="campaignFoot"></div></article></div></section>
-<section id="monthly" class="view"><div class="monthhead"><div><div class="eyebrow">Serie anual · 2026</div><h2>Evolutivo mensual</h2><p>De enero a noviembre de 2026. Pasa el cursor por un punto o una barra para consultar el valor exacto; también puedes usar el tabulador.</p></div><div class="period"><b>Periodo del evolutivo</b><br>Enero–noviembre de 2026</div></div><div class="monthgrid"><article class="card mcard"><h3>Conversiones LINK: total y con GCLID</h3><div class="desc">Volumen mensual; LINK con GCLID identifica conversiones con identificador de clic.</div><div id="chartLink"></div><div class="chartlegend"><span><i style="background:var(--red)"></i>LINK total</span><span><i style="background:var(--blue)"></i>LINK con GCLID</span></div><div class="explain-line"><b>Lectura:</b> el total LINK frente a la parte que lleva GCLID.</div></article><article class="card mcard"><h3>Proporción de LINK con GCLID</h3><div class="desc">Porcentaje mensual respecto a LINK sin CE.</div><div id="chartGclid"></div><div class="chartlegend"><span><i style="background:var(--teal)"></i>LINK con GCLID / LINK sin CE</span></div><div class="explain-line"><b>Fórmula:</b> LINK con GCLID ÷ LINK sin CE × 100.</div></article><article class="card mcard"><h3>LOGS y conversiones de Google Ads</h3><div class="desc">Volumen mensual registrado por Naturgy y Google Ads.</div><div id="chartLogs"></div><div class="chartlegend"><span><i style="background:var(--red)"></i>LOGS · Naturgy</span><span><i style="background:var(--blue)"></i>Google Ads</span></div><div class="explain-line"><b>Lectura:</b> compara los volúmenes mensuales de ambas fuentes.</div></article><article class="card mcard"><h3>Cobertura de Google Ads frente a LOGS</h3><div class="desc">Conversiones de Google Ads por cada 100 LOGS.</div><div id="chartGads"></div><div class="chartlegend"><span><i style="background:var(--teal)"></i>Google Ads / LOGS</span></div><div class="explain-line"><b>Fórmula:</b> Google Ads ÷ LOGS × 100. 100 % indica igualdad.</div></article></div></section>
-</main><div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<body><div class="app">
+<aside class="rail" aria-label="Navegación principal"><div class="rail-brand"><img src="havas-logo.png" alt="HAVAS"></div>
+<button class="rail-btn active" data-go="general" aria-label="Vista general" title="Vista general"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></button><button class="rail-btn" data-go="campaigns" aria-label="Campañas" title="Campañas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button><button class="rail-btn" data-go="monthly" aria-label="Evolutivo mensual" title="Evolutivo mensual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 9 11l4 3 8-9"/><path d="M15 5h6v6"/></svg></button><button class="rail-btn" data-go="daily" aria-label="Vista diaria" title="Vista diaria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m-3 4h3m3-4h3"/></svg></button><div class="rail-bottom">NATURGY · 2026</div></aside>
+<main class="main"><header class="top"><div class="brand"><img class="logo" src="havas-logo.png" alt="HAVAS"><i class="sep" aria-hidden="true"></i><div class="brand-name"><b>Auditoría de conversiones</b><small>PERFORMANCE · NATURGY ENERGÍA</small></div></div><div class="topright"><span class="live"><i></i>DATOS PROCESADOS</span><span class="client">NATURGY&nbsp; / &nbsp;ESPAÑA</span></div></header>
+<section class="hero"><div><div class="eyebrow">Conversion intelligence&nbsp; / &nbsp;2026</div><h1>LINK <em>×</em> LOGS</h1><p>Conversión identificada frente a registros confirmados por Naturgy.</p></div><div class="month-control" id="monthPickerWrap"><label for="monthFilter">Periodo</label><select id="monthFilter"></select><span class="period-note" id="periodNote"></span></div></section>
+<div class="notice"><b>Lectura del panel</b> · La cobertura compara LOGS con LINK con GCLID. Diciembre se presenta como periodo parcial según las fechas disponibles.</div><section class="summary-strip" id="summary" aria-label="Indicadores principales"></section>
+<nav class="tabs" aria-label="Secciones"><button class="tab active" data-tab="general">Vista general</button><button class="tab" data-tab="campaigns">Campañas <span class="badge" id="campBadge">—</span></button><button class="tab" data-tab="monthly">Evolutivo anual</button><button class="tab" data-tab="daily">Detalle diario</button></nav>
+<section id="general" class="content active"><div class="section-head"><div><h2>Rendimiento del periodo</h2><p id="generalSubtitle">Resumen por acción de conversión.</p></div><div class="tools"><select class="filter" id="actionFilter" aria-label="Filtrar por acción"><option value="all">Todas las acciones</option></select><button class="btn red export">Exportar CSV ↓</button></div></div><div class="layout"><article class="card"><div class="card-head"><div><h3>Volumen por acción</h3><p>LINK con GCLID y conversiones registradas en LOGS</p></div><span class="tag" id="chartMonth">—</span></div><div id="actionBars" class="action-chart"></div><div class="chart-legend"><span><i style="background:var(--red)"></i>LINK con GCLID</span><span><i style="background:var(--green2)"></i>LOGS</span></div></article><article class="card"><div class="card-head"><div><h3>Cobertura por acción</h3><p>LOGS ÷ LINK con GCLID</p></div><span class="tag">Objetivo 90–105%</span></div><div id="coverageList" class="coverage-list"></div></article></div><article class="card table-card"><div class="table-toolbar"><strong>Detalle por acción de conversión</strong><span id="actionCount"></span></div><div class="tablewrap"><table><thead><tr><th>Acción</th><th class="num">LINK con GCLID</th><th class="num">LOGS</th><th class="num">Cobertura</th><th>Estado</th></tr></thead><tbody id="actionRows"></tbody></table></div></article></section>
+<section id="campaigns" class="content"><div class="section-head"><div><h2>Desglose por campaña</h2><p>Volumen y cobertura dentro del periodo seleccionado.</p></div><button class="btn red export">Exportar CSV ↓</button></div><div class="campaign-layout"><aside class="card filter-card"><h3>Filtrar resultados</h3><div class="field"><label for="campAction">Acción</label><select id="campAction"><option value="all">Todas las acciones</option></select></div><div class="field"><label for="campFilter">Campaña</label><select id="campFilter"><option value="all">Todas las campañas</option></select></div><div class="hint">El top 5 afecta al gráfico. La tabla y el CSV incluyen todas las filas filtradas.</div></aside><article class="card"><div class="card-head"><div><h3>Campañas destacadas</h3><p>Ordenadas por LINK con GCLID</p></div><span class="tag">TOP 5</span></div><div class="campaign-bars" id="campaignBars"></div><div class="table-toolbar" style="margin-top:18px"><strong>Tabla completa</strong><span id="campaignCount"></span></div><div class="tablewrap"><table><thead><tr><th>Acción</th><th>Campaña</th><th class="num">LINK</th><th class="num">LOGS</th><th class="num">Cobertura</th><th>Estado</th></tr></thead><tbody id="campaignRows"></tbody></table></div><p class="foot">La cobertura por fila se calcula como LOGS ÷ LINK con GCLID × 100.</p></article></div></section>
+<section id="monthly" class="content">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Serie anual · 2026</div>
+      <h2>Evolutivo mensual</h2>
+      <p>Valores exactos al pasar el cursor o recorrer los puntos con el teclado.</p>
+    </div>
+    <span class="tag partial">Diciembre parcial</span>
+  </div>
+
+  <div class="monthly-grid">
+    <article class="card monthly-card">
+      <h3>Conversiones LINK: total y con GCLID</h3>
+      <p>Volumen mensual de conversiones.</p>
+      <div id="monthlyLinkChart"></div>
+      <div class="year-legend">
+        <span><i style="background:var(--red)"></i>LINK total</span>
+        <span><i style="background:var(--blue)"></i>LINK con GCLID</span>
+      </div>
+    </article>
+
+    <article class="card monthly-card">
+      <h3>Proporción de LINK con GCLID</h3>
+      <p>LINK con GCLID ÷ LINK sin CE.</p>
+      <div id="monthlyGclidChart"></div>
+      <div class="year-legend">
+        <span><i style="background:var(--green)"></i>LINK con GCLID / LINK sin CE</span>
+      </div>
+    </article>
+
+    <article class="card monthly-card">
+      <h3>LOGS y conversiones de Google Ads</h3>
+      <p>Volumen mensual registrado.</p>
+      <div id="monthlyLogsChart"></div>
+      <div class="year-legend">
+        <span><i style="background:var(--red)"></i>LOGS</span>
+        <span><i style="background:var(--blue)"></i>Google Ads</span>
+      </div>
+    </article>
+
+    <article class="card monthly-card">
+      <h3>Cobertura de Google Ads frente a LOGS</h3>
+      <p>Google Ads ÷ LOGS.</p>
+      <div id="monthlyGadsChart"></div>
+      <div class="year-legend">
+        <span><i style="background:var(--green)"></i>Google Ads / LOGS</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div id="monthlyTooltip" class="monthly-tooltip" role="status" aria-live="polite"></div>
+
+<section id="daily" class="content"><div class="section-head"><div><h2 id="dailyTitle">Actividad diaria</h2><p>Resumen de Arena y conversiones registradas en LOGS.</p></div><div class="tools"><select class="filter" id="dailyDay" aria-label="Seleccionar día"><option value="all">Todos los días</option></select><button class="btn red" id="dailyExport">Exportar CSV ↓</button></div></div><div class="daily-layout"><aside class="card"><div class="eyebrow">Fuentes</div><p class="source-note">Resumen de ventas: <b>DateSale</b> en Arena.<br><br>Detalle de conversiones: <b>UploadDate</b> en LOGS.</p></aside><article class="card"><div class="daily-kpis"><div class="daily-kpi"><span>Ventas identificadas</span><b id="dailySales">—</b></div><div class="daily-kpi"><span>Actividades LOGS únicas</span><b id="dailyActivities">—</b></div><div class="daily-kpi"><span>Filas LOGS asociadas</span><b id="dailyLogRows">—</b></div></div><div class="table-toolbar"><strong id="dailyTableTitle">Ventas por fecha</strong><span id="dailyCount"></span></div><div class="tablewrap"><table class="daily-table"><thead id="dailyHead"></thead><tbody id="dailyBody"></tbody></table></div><p id="dailyFoot" class="foot">El detalle diario muestra IdWs, fecha de LOGS, campaña y tipo de conversión.</p></article></div></section>
+<footer class="footer"><span><b>HAVAS × NATURGY</b> · Auditoría de conversiones</span><span>Uso interno · datos procesados localmente</span></footer></main></div>
+<script type="application/json" id="actions-data">__DATA_RESULTADOS__</script><script type="application/json" id="campaigns-data">__DATA_CAMPANAS__</script><script type="application/json" id="daily-data">__DATA_DIARIA__</script><script type="application/json" id="daily-months-data">__MESES_DIARIOS__</script><script type="application/json" id="daily-detail-data">__DETALLE_DIARIO__</script><script type="application/json" id="evolution-data">__DATA_EVOLUTIVO__</script>
 <script>
-// Los dos marcadores se sustituyen desde auto.py. Si abres la plantilla directamente,
-// se usan arrays vacíos y la página muestra los estados sin registros.
-const actions = __DATA_RESULTADOS__;
-const campaigns = __DATA_CAMPANAS__;
-const months=[{m:'Ene',link:1209,gclid:170,linkNoCE:633,logs:169,gads:175.34,gclidRate:26.9,gadsRate:103.8},{m:'Feb',link:2212,gclid:368,linkNoCE:1103,logs:357,gads:393.73,gclidRate:33.4,gadsRate:110.3},{m:'Mar',link:2585,gclid:685,linkNoCE:1439,logs:608,gads:634.57,gclidRate:47.6,gadsRate:104.4},{m:'Abr',link:2245,gclid:911,linkNoCE:1668,logs:936,gads:814.83,gclidRate:54.6,gadsRate:87.1},{m:'May',link:1725,gclid:773,linkNoCE:1328,logs:736,gads:754.86,gclidRate:58.2,gadsRate:102.6},{m:'Jun',link:1921,gclid:973,linkNoCE:1556,logs:911,gads:880.98,gclidRate:62.5,gadsRate:96.7},{m:'Jul',link:1878,gclid:753,linkNoCE:1234,logs:723,gads:750.37,gclidRate:61.0,gadsRate:103.8},{m:'Ago',link:2266,gclid:1121,linkNoCE:1957,logs:965,gads:992.28,gclidRate:57.3,gadsRate:102.8},{m:'Sep',link:3043,gclid:1590,linkNoCE:2640,logs:1521,gads:1428.14,gclidRate:60.2,gadsRate:93.9},{m:'Oct',link:2801,gclid:1340,linkNoCE:2218,logs:1171,gads:1338.08,gclidRate:60.4,gadsRate:114.3},{m:'Nov',link:1756,gclid:843,linkNoCE:1401,logs:796,gads:2786.23,gclidRate:60.2,gadsRate:350.0}];
-const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(n),pct=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n)+'%',coverage=r=>r.gclid>0?100*r.logs/r.gclid:0;
-function status(v){if(v>=90&&v<=105)return['good','Óptimo'];if((v>=80&&v<90)||(v>105&&v<=115))return['warn','Desviado'];return['bad','Crítico']}
-function populate(select,values,label){select.innerHTML=`<option value="all">${label}</option>`;[...new Set(values)].sort((a,b)=>a.localeCompare(b,'es')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.append(o)})}
-const actionFilter=$('actionFilter'),campAction=$('campAction'),campFilter=$('campFilter');populate(actionFilter,actions.map(x=>x.action),'Todas las acciones');populate(campAction,actions.map(x=>x.action),'Todas las acciones');populate(campFilter,campaigns.map(x=>x.campaign),'Todas las campañas');
-function setKpis(rows,mode){const g=rows.reduce((s,x)=>s+x.gclid,0),l=rows.reduce((s,x)=>s+x.logs,0),alerts=rows.filter(x=>coverage(x)<90||coverage(x)>105).length;$('k1').textContent=fmt(g);$('k2').textContent=fmt(l);$('k3').textContent=pct(g?100*l/g:0);$('k4').textContent=fmt(alerts);$('k4desc').textContent=mode==='campaign'?'Filas de campaña fuera del rango óptimo · filtros activos':'Acciones fuera del rango óptimo · filtro activo'}
-function renderGeneral(){const rows=actions.filter(x=>actionFilter.value==='all'||x.action===actionFilter.value);setKpis(rows,'general');$('generalCount').textContent=`${rows.length} acciones`;$('generalRows').innerHTML=rows.length?rows.map(r=>{const s=status(coverage(r));return`<tr><td><b>${r.action}</b></td><td class="num">${fmt(r.gclid)}</td><td class="num">${fmt(r.logs)}</td><td class="num"><b>${pct(coverage(r))}</b></td><td><span class="pill ${s[0]}">${s[1]}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No hay registros disponibles.</td></tr>';const shown=rows.slice(0,8),max=Math.max(1,...shown.flatMap(x=>[x.gclid,x.logs]));$('generalBars').innerHTML=shown.length?shown.map(r=>`<div class="barrow"><div class="barname" title="${r.action}">${r.action}</div><div class="tracks"><div class="track"><div class="fill" style="width:${100*r.gclid/max}%;background:var(--red)"></div></div><div class="track"><div class="fill" style="width:${100*r.logs/max}%;background:var(--ink)"></div></div></div><div class="barvalue"><b>${fmt(r.gclid)}</b> LINK · <b>${fmt(r.logs)}</b> LOGS</div></div>`).join(''):'<div class="empty">No hay registros para mostrar.</div>'}
-function renderCampaigns(){const a=campAction.value,c=campFilter.value,matching=campaigns.filter(x=>(a==='all'||x.action===a)&&(c==='all'||x.campaign===c));setKpis(matching,'campaign');const grouped=new Map();matching.forEach(r=>{const v=grouped.get(r.campaign)||{campaign:r.campaign,gclid:0,logs:0};v.gclid+=r.gclid;v.logs+=r.logs;grouped.set(r.campaign,v)});let chartRows=[...grouped.values()];const defaults=a==='all'&&c==='all';if(defaults)chartRows=chartRows.sort((x,y)=>y.gclid-x.gclid).slice(0,5);$('campaignChartNote').textContent=defaults?'Sin filtros: top 5 campañas por LINK con GCLID. El límite solo afecta al gráfico.':'Filtros aplicados: se muestran todas las campañas coincidentes.';const max=Math.max(1,...chartRows.flatMap(x=>[x.gclid,x.logs]));$('campaignBars').innerHTML=chartRows.length?chartRows.map(r=>`<div class="barrow"><div class="barname" title="${r.campaign}">${r.campaign}</div><div class="tracks"><div class="track"><div class="fill" style="width:${100*r.gclid/max}%;background:var(--red)"></div></div><div class="track"><div class="fill" style="width:${100*r.logs/max}%;background:var(--ink)"></div></div></div><div class="barvalue"><b>${fmt(r.gclid)}</b> LINK · <b>${fmt(r.logs)}</b> LOGS</div></div>`).join(''):'<div class="empty">No hay campañas coincidentes.</div>';$('campaignRows').innerHTML=matching.length?matching.map(r=>{const s=status(coverage(r));return`<tr><td>${r.action}</td><td><b>${r.campaign}</b></td><td class="num">${fmt(r.gclid)}</td><td class="num">${fmt(r.logs)}</td><td class="num"><b>${pct(coverage(r))}</b></td><td><span class="pill ${s[0]}">${s[1]}</span></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No hay registros para los filtros elegidos.</td></tr>';$('campaignCount').textContent=`${matching.length} filas · tabla completa`;$('campaignFoot').textContent=`Los KPI, la tabla y la exportación incluyen todas las ${matching.length} filas filtradas. El top 5 solo limita el gráfico.`}
-function monthlyKPIs(){const g=months.reduce((s,x)=>s+x.gclid,0),l=months.reduce((s,x)=>s+x.logs,0),alerts=months.filter(x=>x.gclid&&(x.logs/x.gclid*100<90||x.logs/x.gclid*100>105)).length;$('periodLabel').textContent='Enero–noviembre de 2026';$('k1label').textContent='GCLID acumulado';$('k1desc').textContent='Acumulado enero–noviembre de 2026';$('k2label').textContent='LOGS acumulados';$('k2desc').textContent='Acumulado enero–noviembre de 2026';$('k3label').textContent='Cobertura LOGS / GCLID';$('k3desc').textContent='LOGS acumulados ÷ GCLID acumulado';$('k4label').textContent='Meses fuera de rango';$('k4desc').textContent=`LOGS / GCLID fuera del 90 %–105 % · ${months.length} meses`;$('k1').textContent=fmt(g);$('k2').textContent=fmt(l);$('k3').textContent=pct(100*l/g);$('k4').textContent=fmt(alerts)}
-function csvExport(){const active=document.querySelector('.view.active').id;let rows,headers,name;if(active==='general'){rows=actions.filter(x=>actionFilter.value==='all'||x.action===actionFilter.value);headers=['Acción de conversión','LINK con GCLID','LOGS','Cobertura %'];name='naturgy_vista_general.csv'}else{const ac=campAction.value,ca=campFilter.value;rows=campaigns.filter(x=>(ac==='all'||x.action===ac)&&(ca==='all'||x.campaign===ca));headers=['Acción de conversión','Campaña','LINK con GCLID','LOGS','Cobertura %'];name='naturgy_campanas.csv'}const esc=v=>'"'+String(v).replaceAll('"','""')+'"';const rowsOut=[headers,...rows.map(r=>active==='general'?[r.action,r.gclid,r.logs,coverage(r).toFixed(1)]:[r.action,r.campaign,r.gclid,r.logs,coverage(r).toFixed(1)])];const url=URL.createObjectURL(new Blob(['\ufeff'+rowsOut.map(r=>r.map(esc).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-const W=660,H=235,L=52,R=14,T=14,B=33;function drawLine(id,series,percent=false){const vals=series.flatMap(s=>s.values),max=percent?Math.max(125,Math.ceil(Math.max(...vals)/25)*25):Math.ceil(Math.max(...vals)/500)*500,ticks=percent?Array.from({length:Math.floor(max/25)+1},(_,i)=>25*i):[0,.25,.5,.75,1].map(q=>Math.round(max*q)),x=i=>L+i*(W-L-R)/(months.length-1),y=v=>T+(H-T-B)*(1-v/max);let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Gráfico mensual interactivo">`;ticks.forEach(v=>svg+=`<line class="gridline" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text class="axis" x="${L-7}" y="${y(v)+3}" text-anchor="end">${percent?v+'%':fmt(v)}</text>`);months.forEach((m,i)=>svg+=`<text class="monthlabel" x="${x(i)}" y="${H-9}" text-anchor="middle">${m.m}</text>`);series.forEach(s=>{svg+=`<polyline class="line" stroke="${s.color}" points="${s.values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;s.values.forEach((v,i)=>{const value=percent?pct(v):new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(v);svg+=`<circle class="point" tabindex="0" role="img" aria-label="${months[i].m} 2026 · ${s.name}: ${value}" cx="${x(i)}" cy="${y(v)}" r="4.2" fill="${s.color}" data-month="${months[i].m}" data-series="${s.name}" data-value="${value}"><title>${months[i].m} · ${s.name}: ${value}</title></circle>`})});svg+='</svg>';$(id).innerHTML=svg}
-function drawBars() {
-    const target = document.getElementById('chartLogs');
+'use strict';
+function injected(id,fallback){try{return JSON.parse(document.getElementById(id).textContent)}catch(_){return fallback}}
+const actions=injected('actions-data',[]),campaigns=injected('campaigns-data',[]),dailyData=injected('daily-data',[]),dailyAvailableMonths=injected('daily-months-data',[]),dailyDetail=injected('daily-detail-data',[]);
+const $=id=>document.getElementById(id),monthFilter=$('monthFilter'),actionFilter=$('actionFilter'),campAction=$('campAction'),campFilter=$('campFilter'),dailyDay=$('dailyDay');
+const fmt=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(Number(n)||0),pct=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(Number(n)||0)+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('es');
+const excludedNovemberActions=new Set(['lead - cmb energia','lead - llamada 900 energia'].map(normalize));let active='general';
+function availableMonths(){return [...new Set([...actions,...campaigns,...dailyData,...dailyDetail].map(x=>x.month).filter(Boolean))].sort()}
+function monthName(m){return m==='2026-11'?'Noviembre':m==='2026-12'?'Diciembre':m||''}
+function initMonths(){let ms=availableMonths();if(!ms.length)ms=dailyAvailableMonths.length?dailyAvailableMonths:['2026-11','2026-12'];monthFilter.innerHTML=ms.map(m=>`<option value="${esc(m)}">${esc(monthName(m))} ${esc(m.slice(0,4))}${m==='2026-12'?' · parcial':''}</option>`).join('');monthFilter.value=ms.includes('2026-11')?'2026-11':ms[0];updatePeriodNote()}
+function updatePeriodNote(){$('periodNote').textContent=monthFilter.value==='2026-12'?'Corte parcial · según fuentes':'Mes cerrado · consolidado'}
+function generalRows(){return actions.filter(x=>x.month===monthFilter.value&&!(x.month==='2026-11'&&excludedNovemberActions.has(normalize(x.action))))}
+function coverage(x){return Number(x.gclid)>0?Number(x.logs)/Number(x.gclid)*100:0}function state(v){return v>=90&&v<=105?['ok','En rango']:((v>=80&&v<90)||(v>105&&v<=115)?['warn','Revisar']:['bad','Fuera de rango'])}function sumField(rows,key){return rows.reduce((s,x)=>s+(Number(x[key])||0),0)}
+function renderSummary(rows){const g=sumField(rows,'gclid'),l=sumField(rows,'logs'),r=g?100*l/g:0,alerts=rows.filter(x=>coverage(x)<90||coverage(x)>105).length;const data=[['LINK con GCLID',fmt(g),'Acciones incluidas','red'],['LOGS confirmados',fmt(l),'Conversiones registradas por Naturgy',''],['Cobertura LOGS / LINK',pct(r),'LOGS ÷ LINK con GCLID','green'],['Acciones a revisar',fmt(alerts),'Fuera del intervalo 90–105 %','amber']];$('summary').innerHTML=data.map(x=>`<div class="metric"><div class="metric-label">${x[0]}</div><div class="metric-value">${x[1]}</div><div class="metric-meta">${x[2]}</div></div>`).join('')}
+function renderGeneral(){const rows=generalRows(),selected=actionFilter.value,shown=rows.filter(x=>selected==='all'||x.action===selected);renderSummary(shown);$('generalSubtitle').textContent=`${monthName(monthFilter.value)} 2026 · agregados por acción${monthFilter.value==='2026-11'?' · excluye las dos acciones Lead indicadas':''}.`;$('chartMonth').textContent=monthFilter.value==='2026-11'?'NOV':'DIC';$('actionCount').textContent=`${shown.length} acciones`;$('actionRows').innerHTML=shown.length?shown.map(x=>{const s=state(coverage(x));return `<tr><td><b>${esc(x.action)}</b></td><td class="num">${fmt(x.gclid)}</td><td class="num">${fmt(x.logs)}</td><td class="num"><b>${pct(coverage(x))}</b></td><td><span class="state ${s[0]}">${s[1]}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No hay registros para este periodo o filtro.</td></tr>';const top=[...shown].sort((a,b)=>(Number(b.gclid)||0)-(Number(a.gclid)||0)).slice(0,8),max=Math.max(1,...top.flatMap(x=>[Number(x.gclid)||0,Number(x.logs)||0]));$('actionBars').innerHTML=top.length?top.map(x=>`<div class="action-row"><div class="action-name" title="${esc(x.action)}">${esc(x.action)}</div><div class="dual"><div class="track"><i class="g" style="width:${100*(Number(x.gclid)||0)/max}%"></i></div><div class="track"><i class="l" style="width:${100*(Number(x.logs)||0)/max}%"></i></div></div><div class="pair"><b>${fmt(x.gclid)}</b> / <b>${fmt(x.logs)}</b></div></div>`).join(''):'<div class="no-data">No hay datos para representar.</div>';$('coverageList').innerHTML=shown.length?shown.slice(0,10).map(x=>{const r=coverage(x),s=state(r);return `<div class="coverage-row"><div class="coverage-top"><span>${esc(x.action)}</span><b class="state ${s[0]}">${pct(r)}</b></div><div class="meter ${r<90||r>105?'warn':''}"><i style="width:${Math.min(100,Math.max(0,r/120*100))}%"></i></div><div class="coverage-foot"><span>${fmt(x.logs)} LOGS</span><span>${fmt(x.gclid)} LINK</span></div></div>`}).join(''):'<div class="no-data">Sin acciones.</div>'}
+function fillSelect(el,values,label,old){const list=[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es'));el.innerHTML=`<option value="all">${label}</option>`+list.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(list.includes(old))el.value=old}
+function refreshFilters(){const oa=actionFilter.value,oca=campAction.value,ocf=campFilter.value,m=monthFilter.value;fillSelect(actionFilter,generalRows().map(x=>x.action),'Todas las acciones',oa);const cr=campaigns.filter(x=>x.month===m);fillSelect(campAction,cr.map(x=>x.action),'Todas las acciones',oca);fillSelect(campFilter,cr.filter(x=>campAction.value==='all'||x.action===campAction.value).map(x=>x.campaign),'Todas las campañas',ocf)}
+function renderCampaigns(){const all=campaigns.filter(x=>x.month===monthFilter.value),a=campAction.value,c=campFilter.value,rows=all.filter(x=>(a==='all'||x.action===a)&&(c==='all'||x.campaign===c));$('campBadge').textContent=fmt(all.length);$('campaignCount').textContent=`${rows.length} filas`;$('campaignRows').innerHTML=rows.length?rows.map(x=>{const s=state(coverage(x));return `<tr><td>${esc(x.action)}</td><td><b>${esc(x.campaign)}</b></td><td class="num">${fmt(x.gclid)}</td><td class="num">${fmt(x.logs)}</td><td class="num">${pct(coverage(x))}</td><td><span class="state ${s[0]}">${s[1]}</span></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No hay campañas para los filtros seleccionados.</td></tr>';const top=[...rows].sort((a,b)=>(Number(b.gclid)||0)-(Number(a.gclid)||0)).slice(0,5),max=Math.max(1,...top.flatMap(x=>[Number(x.gclid)||0,Number(x.logs)||0]));$('campaignBars').innerHTML=top.length?top.map(x=>`<div class="campbar"><span class="name" title="${esc(x.campaign)}">${esc(x.campaign)}</span><div class="dual"><div class="track"><i class="g" style="width:${100*(Number(x.gclid)||0)/max}%"></i></div><div class="track"><i class="l" style="width:${100*(Number(x.logs)||0)/max}%"></i></div></div><span class="vals"><b>${fmt(x.gclid)}</b> / ${fmt(x.logs)}</span></div>`).join(''):'<div class="no-data">No hay campañas para mostrar.</div>'}
+function refreshDays(){const m=monthFilter.value,days=[...new Set([...dailyData,...dailyDetail].filter(x=>x.month===m).map(x=>x.day).filter(Boolean))].sort(),old=dailyDay.value;dailyDay.innerHTML='<option value="all">Todos los días</option>'+days.map(d=>`<option value="${esc(d)}">Día ${Number(d)}</option>`).join('');dailyDay.value=days.includes(old)?old:'all';renderDaily()}
+function renderDaily(){const m=monthFilter.value,d=dailyDay.value,all=d==='all',rows=dailyData.filter(x=>x.month===m&&(all||x.day===d));$('dailyTitle').textContent=`${monthName(m)} 2026 · ${all?'todos los días':'día '+Number(d)}`;$('dailySales').textContent=fmt(sumField(rows,'sales'));$('dailyActivities').textContent=fmt(sumField(rows,'uniqueActivities'));$('dailyLogRows').textContent=fmt(sumField(rows,'logRows'));if(all){$('dailyCount').textContent=`${rows.length} fechas`;$('dailyTableTitle').textContent='Resumen de ventas por fecha';$('dailyHead').innerHTML='<tr><th>Fecha de venta · Arena</th><th class="num">Ventas identificadas</th></tr>';$('dailyBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.date)}</td><td class="num">${fmt(x.sales)}</td></tr>`).join(''):'<tr><td colspan="2" class="empty">No hay datos diarios de ventas para este mes.</td></tr>';$('dailyFoot').textContent='Resumen por DateSale de Arena; las métricas LOGS asociadas se muestran en los KPI.'}else{const detail=dailyDetail.filter(x=>x.month===m&&x.day===d);$('dailyCount').textContent=`${detail.length} conversiones`;$('dailyTableTitle').textContent='Conversiones registradas en LOGS';$('dailyHead').innerHTML='<tr><th>IdWs</th><th>Fecha de LOGS</th><th>Campaña</th><th>Tipo de conversión</th></tr>';$('dailyBody').innerHTML=detail.length?detail.map(x=>`<tr><td><b>${esc(x.idWs)}</b></td><td>${esc(x.date)}</td><td>${esc(x.campaign||'Sin campaña informada')}</td><td>${esc(x.conversionType)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No hay conversiones de LOGS para este día.</td></tr>';$('dailyFoot').textContent='Detalle por UploadDate de LOGS. El tipo puede completarse por ActivityId cuando el archivo lo requiere.'}}
+const annual = injected('evolution-data', []);
 
-    if (!target) {
-        console.error('Falta el contenedor HTML #chartLogs');
-        return;
-    }
+function drawMonthlyLineChart(targetId, series, isPercent = false) {
+  const data = annual;
+  const W = 680, H = 250, L = 58, R = 16, T = 14, B = 34;
+  const plotW = W - L - R;
+  const plotH = H - T - B;
+  const values = series.flatMap(item => item.values).filter(Number.isFinite);
+  const dataMax = Math.max(1, ...values);
+  const maxValue = isPercent
+    ? Math.max(125, Math.ceil(dataMax / 25) * 25)
+    : Math.ceil(dataMax / 500) * 500;
+  const ticks = isPercent
+    ? Array.from({length: Math.floor(maxValue / 25) + 1}, (_, i) => i * 25)
+    : [0, .25, .5, .75, 1].map(f => Math.round(maxValue * f));
+  const x = i => L + i * (plotW / Math.max(1, data.length - 1));
+  const y = value => T + plotH - (value / maxValue) * plotH;
 
-    const values = months.flatMap(item => [item.logs, item.gads]);
-    const maxValue = Math.max(1, Math.ceil(Math.max(...values) / 500) * 500);
+  let svg = `<svg class="monthly-chart" viewBox="0 0 ${W} ${H}"
+    role="group" aria-label="Evolutivo mensual interactivo">`;
 
-    const W = 660;
-    const H = 235;
-    const L = 52;
-    const R = 14;
-    const T = 14;
-    const B = 33;
-    const plotH = H - T - B;
-    const groupW = (W - L - R) / months.length;
-    const barW = Math.min(15, groupW * 0.23);
-    const y = value => T + plotH * (1 - value / maxValue);
+  ticks.forEach(value => {
+    svg += `<line class="monthly-gridline" x1="${L}" y1="${y(value)}"
+      x2="${W-R}" y2="${y(value)}"></line>
+      <text class="monthly-axis" x="${L-8}" y="${y(value)+3}"
+      text-anchor="end">${isPercent ? value + '%' : fmt(value)}</text>`;
+  });
 
-    let svg = `
-        <svg class="chart"
-             viewBox="0 0 ${W} ${H}"
-             role="group"
-             aria-label="LOGS y conversiones de Google Ads por mes">
-    `;
+  data.forEach((item, index) => {
+    svg += `<text class="monthly-month" x="${x(index)}" y="${H-10}"
+      text-anchor="middle">${esc(item.month)}</text>`;
+  });
 
-    [0, .25, .5, .75, 1].forEach(fraction => {
-        const value = Math.round(maxValue * fraction);
+  series.forEach(item => {
+    const points = item.values
+      .map((value, index) => `${x(index)},${y(value)}`)
+      .join(' ');
 
-        svg += `
-            <line class="gridline"
-                  x1="${L}" y1="${y(value)}"
-                  x2="${W - R}" y2="${y(value)}"></line>
-            <text class="axis"
-                  x="${L - 7}" y="${y(value) + 3}"
-                  text-anchor="end">${fmt(value)}</text>
-        `;
+    svg += `<polyline class="monthly-line" stroke="${item.color}"
+      points="${points}"></polyline>`;
+
+    item.values.forEach((value, index) => {
+      const display = isPercent ? pct(value) : fmt(value);
+      const month = data[index].month;
+
+      svg += `<circle class="monthly-point" tabindex="0" role="img"
+        aria-label="${esc(month)} · ${esc(item.label)}: ${display}"
+        cx="${x(index)}" cy="${y(value)}" r="4.5" fill="${item.color}"
+        data-month="${esc(month)}" data-series="${esc(item.label)}"
+        data-value="${display}">
+        <title>${esc(month)} · ${esc(item.label)}: ${display}</title>
+      </circle>`;
     });
+  });
 
-    months.forEach((item, index) => {
-        const center = L + groupW * (index + .5);
-
-        svg += `
-            <text class="monthlabel"
-                  x="${center}" y="${H - 9}"
-                  text-anchor="middle">${item.m}</text>
-        `;
-
-        [
-            {name: 'LOGS', value: item.logs, color: '#e31b23', x: center - barW - 1},
-            {name: 'Google Ads', value: item.gads, color: '#3672bd', x: center + 1}
-        ].forEach(series => {
-            const height = plotH * series.value / maxValue;
-            const valueLabel = new Intl.NumberFormat('es-ES', {
-                maximumFractionDigits: 2
-            }).format(series.value);
-
-            svg += `
-                <rect class="bar"
-                      tabindex="0"
-                      role="img"
-                      aria-label="${item.m} 2026 · ${series.name}: ${valueLabel}"
-                      x="${series.x}"
-                      y="${y(series.value)}"
-                      width="${barW}"
-                      height="${height}"
-                      rx="2"
-                      fill="${series.color}"
-                      data-month="${item.m}"
-                      data-series="${series.name}"
-                      data-value="${valueLabel}">
-                    <title>${item.m} · ${series.name}: ${valueLabel}</title>
-                </rect>
-            `;
-        });
-    });
-
-    svg += '</svg>';
-    target.innerHTML = svg;
-}
-function renderMonthly() {
-    const charts = [
-        ['Conversiones LINK', () => drawLine('chartLink', [
-            {name: 'LINK total', values: months.map(x => x.link), color: '#e31b23'},
-            {name: 'LINK con GCLID', values: months.map(x => x.gclid), color: '#3672bd'}
-        ])],
-
-        ['Proporción LINK con GCLID', () => drawLine('chartGclid', [
-            {name: 'LINK con GCLID / LINK sin CE',
-             values: months.map(x => x.gclidRate),
-             color: '#008d78'}
-        ], true)],
-
-        ['LOGS y Google Ads', drawBars],
-
-        ['Cobertura Google Ads / LOGS', () => drawLine('chartGads', [
-            {name: 'Google Ads / LOGS',
-             values: months.map(x => x.gadsRate),
-             color: '#008d78'}
-        ], true)]
-    ];
-
-    charts.forEach(([name, draw]) => {
-        try {
-            draw();
-        } catch (error) {
-            console.error(`Error al dibujar «${name}»:`, error);
-        }
-    });
+  svg += '</svg>';
+  $(targetId).innerHTML = svg;
 }
 
-const tip=$('tooltip');function showTip(el,e){tip.innerHTML=`<b>${el.dataset.month} 2026</b><br>${el.dataset.series}: ${el.dataset.value}`;tip.style.display='block';const b=el.getBoundingClientRect();let px=e.clientX||b.left+b.width/2,py=e.clientY||b.top,left=px+12,top=py+12,r=tip.getBoundingClientRect();if(left+r.width>innerWidth-6)left=px-r.width-12;if(top+r.height>innerHeight-6)top=py-r.height-12;tip.style.left=Math.max(6,left)+'px';tip.style.top=Math.max(6,top)+'px'}document.addEventListener('pointerover',e=>{const p=e.target.closest('[data-series]');if(p)showTip(p,e)});document.addEventListener('pointermove',e=>{const p=document.querySelector('[data-series]:hover');if(p)showTip(p,e)});document.addEventListener('pointerout',e=>{if(e.target.closest('[data-series]'))tip.style.display='none'});document.addEventListener('focusin',e=>{const p=e.target.closest('[data-series]');if(p)showTip(p,{})});document.addEventListener('focusout',e=>{if(e.target.closest('[data-series]'))tip.style.display='none'});
-function initializeDashboard() {
-    // Conecta los filtros de cada vista.
-    actionFilter.addEventListener('change', renderGeneral);
-    campAction.addEventListener('change', renderCampaigns);
-    campFilter.addEventListener('change', renderCampaigns);
+function drawMonthlyBarChart() {
+  const data = annual;
+  const W = 680, H = 250, L = 58, R = 16, T = 14, B = 34;
+  const plotW = W - L - R;
+  const plotH = H - T - B;
+  const maxValue = Math.ceil(
+    Math.max(1, ...data.flatMap(item => [item.logs, item.gads])) / 500
+  ) * 500;
+  const ticks = [0, .25, .5, .75, 1]
+    .map(f => Math.round(maxValue * f));
+  const groupW = plotW / data.length;
+  const barW = Math.min(16, groupW * .24);
+  const y = value => T + plotH - (value / maxValue) * plotH;
 
-    // Restablecer filtros.
-    const resetButton = document.getElementById('reset');
-    if (resetButton) {
-        resetButton.addEventListener('click', () => {
-            campAction.value = 'all';
-            campFilter.value = 'all';
-            renderCampaigns();
-        });
-    }
+  let svg = `<svg class="monthly-chart" viewBox="0 0 ${W} ${H}"
+    role="group" aria-label="LOGS y Google Ads por mes">`;
 
-    // Exportación CSV.
-    document.querySelectorAll('.export').forEach(button => {
-        button.addEventListener('click', csvExport);
+  ticks.forEach(value => {
+    svg += `<line class="monthly-gridline" x1="${L}" y1="${y(value)}"
+      x2="${W-R}" y2="${y(value)}"></line>
+      <text class="monthly-axis" x="${L-8}" y="${y(value)+3}"
+      text-anchor="end">${fmt(value)}</text>`;
+  });
+
+  data.forEach((item, index) => {
+    const center = L + groupW * (index + .5);
+
+    svg += `<text class="monthly-month" x="${center}" y="${H-10}"
+      text-anchor="middle">${esc(item.month)}</text>`;
+
+    [
+      {label: 'LOGS', value: item.logs, color: '#ed2731', x: center - barW - 1},
+      {label: 'Google Ads', value: item.gads, color: '#3974b8', x: center + 1}
+    ].forEach(bar => {
+      const height = plotH * bar.value / maxValue;
+      const display = fmt(bar.value);
+
+      svg += `<rect class="monthly-bar" tabindex="0" role="img"
+        aria-label="${esc(item.month)} · ${bar.label}: ${display}"
+        x="${bar.x}" y="${y(bar.value)}" width="${barW}"
+        height="${height}" rx="3" fill="${bar.color}"
+        data-month="${esc(item.month)}" data-series="${bar.label}"
+        data-value="${display}">
+        <title>${esc(item.month)} · ${bar.label}: ${display}</title>
+      </rect>`;
     });
+  });
 
-    // Cambiar de sección.
-    document.querySelectorAll('.tab').forEach(button => {
-        button.addEventListener('click', () => {
-            const viewId = button.dataset.view;
-
-            document.querySelectorAll('.tab').forEach(tab => {
-                const active = tab === button;
-                tab.classList.toggle('active', active);
-                tab.setAttribute('aria-selected', String(active));
-            });
-
-            document.querySelectorAll('.view').forEach(view => {
-                const active = view.id === viewId;
-                view.classList.toggle('active', active);
-                view.style.display = active ? 'block' : 'none';
-            });
-
-            if (viewId === 'general') {
-                renderGeneral();
-            } else if (viewId === 'campaigns') {
-                renderCampaigns();
-            } else if (viewId === 'monthly') {
-                monthlyKPIs();
-            }
-        });
-    });
-
-    // Renderiza Vista General primero para que los KPI y la tabla
-    // aparezcan aunque hubiera un error en los gráficos mensuales.
-    document.querySelectorAll('.view').forEach(view => {
-        view.style.display = view.id === 'general' ? 'block' : 'none';
-    });
-
-    renderGeneral();
-
-    // Un posible error en los gráficos mensuales no debe vaciar la vista general.
-    try {
-        renderMonthly();
-    } catch (error) {
-        console.error('Error al dibujar el evolutivo mensual:', error);
-    }
+  svg += '</svg>';
+  $('monthlyLogsChart').innerHTML = svg;
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeDashboard);
-} else {
-    initializeDashboard();
+function renderYear() {
+  const rateGclid = annual.map(item =>
+    item.linkNoCE ? 100 * item.gclid / item.linkNoCE : 0
+  );
+  const rateGads = annual.map(item =>
+    item.logs ? 100 * item.gads / item.logs : 0
+  );
+
+  drawMonthlyLineChart('monthlyLinkChart', [
+    {label: 'LINK total', values: annual.map(item => item.link), color: '#ed2731'},
+    {label: 'LINK con GCLID', values: annual.map(item => item.gclid), color: '#3974b8'}
+  ]);
+
+  drawMonthlyLineChart('monthlyGclidChart', [
+    {label: 'LINK con GCLID / LINK sin CE', values: rateGclid, color: '#00977f'}
+  ], true);
+
+  drawMonthlyBarChart();
+
+  drawMonthlyLineChart('monthlyGadsChart', [
+    {label: 'Google Ads / LOGS', values: rateGads, color: '#00977f'}
+  ], true);
 }
 
+function showMonthlyTooltip(element, x, y) {
+  const tooltip = $('monthlyTooltip');
+  tooltip.innerHTML =
+    `<strong>${esc(element.dataset.month)}</strong>` +
+    `${esc(element.dataset.series)}: ${esc(element.dataset.value)}`;
+  tooltip.style.display = 'block';
 
-</script>
-</body>
-</html>
+  const rect = tooltip.getBoundingClientRect();
+  let left = x + 12;
+  let top = y + 12;
+
+  if (left + rect.width > innerWidth - 8) left = x - rect.width - 12;
+  if (top + rect.height > innerHeight - 8) top = y - rect.height - 12;
+
+  tooltip.style.left = `${Math.max(8, left)}px`;
+  tooltip.style.top = `${Math.max(8, top)}px`;
+}
+
+function hideMonthlyTooltip() {
+  $('monthlyTooltip').style.display = 'none';
+}
+
+document.addEventListener('pointerover', event => {
+  const point = event.target.closest('[data-series]');
+  if (point) showMonthlyTooltip(point, event.clientX, event.clientY);
+});
+
+document.addEventListener('pointermove', event => {
+  const point = event.target.closest('[data-series]');
+  if (point) showMonthlyTooltip(point, event.clientX, event.clientY);
+});
+
+document.addEventListener('pointerout', event => {
+  if (event.target.closest('[data-series]')) hideMonthlyTooltip();
+});
+
+document.addEventListener('focusin', event => {
+  const point = event.target.closest('[data-series]');
+  if (!point) return;
+  const rect = point.getBoundingClientRect();
+  showMonthlyTooltip(point, rect.left + rect.width / 2, rect.top);
+});
+
+document.addEventListener('focusout', event => {
+  if (event.target.closest('[data-series]')) hideMonthlyTooltip();
+});
+
+renderYear();
+
+function csvDownload(headers,rows,name){const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"',csv='\ufeff'+[headers,...rows].map(r=>r.map(cell).join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportCurrent(){if(active==='general'){const rows=generalRows().filter(x=>actionFilter.value==='all'||x.action===actionFilter.value);csvDownload(['Acción de conversión','LINK con GCLID','LOGS','Cobertura %'],rows.map(x=>[x.action,x.gclid,x.logs,coverage(x).toFixed(1)]),`naturgy_vista_general_${monthFilter.value}.csv`)}else if(active==='campaigns'){const rows=campaigns.filter(x=>x.month===monthFilter.value&&(campAction.value==='all'||x.action===campAction.value)&&(campFilter.value==='all'||x.campaign===campFilter.value));csvDownload(['Acción','Campaña','LINK con GCLID','LOGS','Cobertura %'],rows.map(x=>[x.action,x.campaign,x.gclid,x.logs,coverage(x).toFixed(1)]),`naturgy_campanas_${monthFilter.value}.csv`)}else if(active==='daily'){const m=monthFilter.value,d=dailyDay.value;if(d==='all'){const rows=dailyData.filter(x=>x.month===m);csvDownload(['Fecha de venta','Ventas identificadas'],rows.map(x=>[x.date,x.sales]),`naturgy_resumen_diario_${m}.csv`)}else{const rows=dailyDetail.filter(x=>x.month===m&&x.day===d);csvDownload(['IdWs','Fecha de LOGS','Campaña','Tipo de conversión'],rows.map(x=>[x.idWs,x.date,x.campaign,x.conversionType]),`naturgy_logs_${m}-${d}.csv`)}}}
+function update(){updatePeriodNote();refreshFilters();renderGeneral();renderCampaigns();refreshDays()}
+function go(tab){active=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.content').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.rail-btn').forEach(x=>x.classList.toggle('active',x.dataset.go===tab));$('monthPickerWrap').classList.toggle('hidden',tab==='monthly');if(tab==='monthly')renderYear();if(tab==='daily')renderDaily()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));document.querySelectorAll('.rail-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));monthFilter.addEventListener('change',update);actionFilter.addEventListener('change',renderGeneral);campAction.addEventListener('change',()=>{const old=campFilter.value,rs=campaigns.filter(x=>x.month===monthFilter.value&&(campAction.value==='all'||x.action===campAction.value));fillSelect(campFilter,rs.map(x=>x.campaign),'Todas las campañas',old);renderCampaigns()});campFilter.addEventListener('change',renderCampaigns);dailyDay.addEventListener('change',renderDaily);document.querySelectorAll('.export').forEach(b=>b.addEventListener('click',exportCurrent));$('dailyExport').addEventListener('click',exportCurrent);initMonths();update();renderYear();
+</script></body></html>

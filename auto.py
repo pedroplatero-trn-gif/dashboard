@@ -10,7 +10,10 @@ from openpyxl.utils import get_column_letter
 # =====================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-EXCEL_ENTRADA = os.path.join(BASE_DIR, "reporte_sucio.xlsx")
+FUENTES_MENSUALES = {
+    "2026-11": os.path.join(BASE_DIR, "reporte_sucio.xlsx"),
+    "2026-12": os.path.join(BASE_DIR, "conversiones_diciembre_2026.xlsx"),
+}
 EXCEL_SALIDA = os.path.join(BASE_DIR, "Reporte_Limpiado_Visual.xlsx")
 PLANTILLA_HTML = os.path.join(BASE_DIR, "dashboard_template.html")
 DASHBOARD_SALIDA = os.path.join(BASE_DIR, "index.html")
@@ -1155,75 +1158,240 @@ def detectar_columnas_inteligente(df, es_campana=False):
 
     return mapa_columnas
 
+def _normalizar_cabecera(valor):
+    import unicodedata
+
+    texto = str(valor).strip().casefold()
+    return "".join(
+        caracter
+        for caracter in unicodedata.normalize("NFKD", texto)
+        if not unicodedata.combining(caracter)
+    )
+
+
+def _leer_tabla_mensual(ruta, hoja, mes, es_campana=False):
+    df = pd.read_excel(ruta, sheet_name=hoja)
+    df.columns = df.columns.astype(str).str.strip()
+
+    if len(df.columns) < (2 if es_campana else 1):
+        raise ValueError(f"La hoja '{hoja}' de {ruta} no tiene columnas suficientes.")
+
+    # En las hojas de campaña: primera columna = acción; segunda = campaña.
+    # En Resultados: primera columna = acción.
+    action_col = df.columns[0]
+    campaign_col = df.columns[1] if es_campana else None
+
+    gclid_col = next(
+        (
+            col for col in df.columns
+            if "gclid" in _normalizar_cabecera(col)
+            and "%" not in str(col)
+            and "cobertura" not in _normalizar_cabecera(col)
+        ),
+        None,
+    )
+    logs_col = next(
+        (
+            col for col in df.columns
+            if "logs" in _normalizar_cabecera(col)
+            and "%" not in str(col)
+            and "cobertura" not in _normalizar_cabecera(col)
+        ),
+        None,
+    )
+
+    if gclid_col is None or logs_col is None:
+        raise ValueError(
+            f"No se identificaron las columnas GCLID y LOGS en '{hoja}' "
+            f"({os.path.basename(ruta)}). Columnas: {list(df.columns)}"
+        )
+
+    renombres = {
+        action_col: "Contrato",
+        gclid_col: "GCLID",
+        logs_col: "LOGS",
+    }
+    if es_campana:
+        renombres[campaign_col] = "Campana"
+
+    df = df.rename(columns=renombres)
+
+    columnas = ["Contrato", "GCLID", "LOGS"]
+    if es_campana:
+        columnas.insert(1, "Campana")
+
+    df = df[columnas].copy()
+    df["Contrato"] = df["Contrato"].astype("string").str.strip()
+
+    if es_campana:
+        df["Campana"] = df["Campana"].astype("string").str.strip()
+        df = df[df["Campana"].notna() & df["Campana"].ne("")]
+        # Excluye filas como “Total Contrato…”, que resumen las campañas.
+        df = df[
+            ~df["Campana"].str.contains(
+                r"^\s*total\b", case=False, na=False, regex=True
+            )
+        ]
+
+    df = df[df["Contrato"].notna() & df["Contrato"].ne("")]
+    df = df[
+        ~df["Contrato"].str.contains(
+            r"\b(total general|total)\b", case=False, na=False, regex=True
+        )
+    ]
+
+    df["GCLID"] = df["GCLID"].apply(limpiar_valores_numericos).astype(int)
+    df["LOGS"] = df["LOGS"].apply(limpiar_valores_numericos).astype(int)
+    df["Ratio"] = df.apply(
+        lambda fila: round(fila["LOGS"] / fila["GCLID"] * 100, 1)
+        if fila["GCLID"] > 0 else 0.0,
+        axis=1,
+    )
+    df["month"] = mes
+    return df
+
+
 def procesar_datos():
-    print("🚀 Iniciando procesamiento inteligente de datos...")
-    
-    if not os.path.exists(EXCEL_ENTRADA):
-        raise FileNotFoundError(f"No se encuentra el archivo '{EXCEL_ENTRADA}' en la carpeta Dashboard.")
+    print("🚀 Procesando agregados de noviembre y diciembre...")
 
-    # =====================================================================
-    # 1. PROCESAMIENTO: HOJA 'Resultados'
-    # =====================================================================
-    print("📖 Leyendo hoja 'Resultados'...")
-    df_res = pd.read_excel(EXCEL_ENTRADA, sheet_name="Resultados")
-    
-    mapa_res = detectar_columnas_inteligente(df_res, es_campana=False)
-    print(f"   🔍 Columnas detectadas para Resultados:")
-    for k, v in mapa_res.items():
-        print(f"      - {k} mapeada a -> '{v}'")
-        
-    if not mapa_res.get("GCLID") or not mapa_res.get("LOGS"):
-        raise ValueError("No se pudieron identificar las columnas de GCLID o LOGS. Revisa los nombres en la hoja 'Resultados'.")
+    resultados = []
+    campanas = []
 
-    # Filtrar y renombrar
-    df_res = df_res.rename(columns={
-        mapa_res["Contrato"]: "Contrato",
-        mapa_res["GCLID"]: "GCLID",
-        mapa_res["LOGS"]: "LOGS",
-        mapa_res["Ratio"]: "Ratio"
-    })
-    
-    df_res = df_res[df_res["Contrato"].notna()]
-    df_res = df_res[~df_res["Contrato"].str.contains("Total|general|Etiquetas|Suma de", case=False, na=False)]
-    
-    df_res_clean = df_res[["Contrato", "GCLID", "LOGS", "Ratio"]].copy()
-    df_res_clean["GCLID"] = df_res_clean["GCLID"].apply(limpiar_valores_numericos).astype(int)
-    df_res_clean["LOGS"] = df_res_clean["LOGS"].apply(limpiar_valores_numericos).astype(int)
-    df_res_clean["Ratio"] = df_res_clean.apply(
-        lambda r: round((r["LOGS"] / r["GCLID"] * 100), 1) if r["GCLID"] > 0 else 0.0, axis=1
-    )
+    for mes, ruta in FUENTES_MENSUALES.items():
+        if not os.path.exists(ruta):
+            raise FileNotFoundError(f"No se encuentra el informe de {mes}: {ruta}")
 
-    # =====================================================================
-    # 2. PROCESAMIENTO: HOJA 'Resultados (Por campaña)'
-    # =====================================================================
-    print("📖 Leyendo hoja 'Resultados (Por campaña)'...")
-    df_camp = pd.read_excel(EXCEL_ENTRADA, sheet_name="Resultados (Por campaña)")
-    
-    mapa_camp = detectar_columnas_inteligente(df_camp, es_campana=True)
-    print(f"   🔍 Columnas detectadas para Campañas:")
-    for k, v in mapa_camp.items():
-        print(f"      - {k} mapeada a -> '{v}'")
+        print(f"📖 Leyendo informe {mes}: {os.path.basename(ruta)}")
 
-    df_camp = df_camp.rename(columns={
-        mapa_camp["Contrato"]: "Contrato",
-        mapa_camp["Campana"]: "Campana",
-        mapa_camp["GCLID"]: "GCLID",
-        mapa_camp["LOGS"]: "LOGS",
-        mapa_camp["Ratio"]: "Ratio"
-    })
-    
-    df_camp = df_camp[df_camp["Contrato"].notna() & df_camp["Campana"].notna()]
-    df_camp = df_camp[~df_camp["Campana"].str.contains("Total|general|Etiquetas|Suma de", case=False, na=False)]
-    df_camp = df_camp[~df_camp["Contrato"].str.contains("Total|general", case=False, na=False)]
-    
-    df_camp_clean = df_camp[["Contrato", "Campana", "GCLID", "LOGS", "Ratio"]].copy()
-    df_camp_clean["GCLID"] = df_camp_clean["GCLID"].apply(limpiar_valores_numericos).astype(int)
-    df_camp_clean["LOGS"] = df_camp_clean["LOGS"].apply(limpiar_valores_numericos).astype(int)
-    df_camp_clean["Ratio"] = df_camp_clean.apply(
-        lambda r: round((r["LOGS"] / r["GCLID"] * 100), 1) if r["GCLID"] > 0 else 0.0, axis=1
-    )
+        resultados.append(
+            _leer_tabla_mensual(ruta, "Resultados", mes, es_campana=False)
+        )
+        campanas.append(
+            _leer_tabla_mensual(
+                ruta, "Resultados (Por campaña)", mes, es_campana=True
+            )
+        )
+
+    df_res_clean = pd.concat(resultados, ignore_index=True)
+    df_camp_clean = pd.concat(campanas, ignore_index=True)
 
     return df_res_clean, df_camp_clean
+
+def crear_datos_evolutivo():
+    """Serie histórica ene-oct y valores de noviembre/diciembre desde sus informes."""
+    historico = [
+        {"month": "Ene", "link": 1209, "gclid": 170, "linkNoCE": 633, "logs": 169, "gads": 175.34},
+        {"month": "Feb", "link": 2212, "gclid": 368, "linkNoCE": 1103, "logs": 357, "gads": 393.73},
+        {"month": "Mar", "link": 2585, "gclid": 685, "linkNoCE": 1439, "logs": 608, "gads": 634.57},
+        {"month": "Abr", "link": 2245, "gclid": 911, "linkNoCE": 1668, "logs": 936, "gads": 814.83},
+        {"month": "May", "link": 1725, "gclid": 773, "linkNoCE": 1328, "logs": 736, "gads": 754.86},
+        {"month": "Jun", "link": 1921, "gclid": 973, "linkNoCE": 1556, "logs": 911, "gads": 880.98},
+        {"month": "Jul", "link": 1878, "gclid": 753, "linkNoCE": 1234, "logs": 723, "gads": 750.37},
+        {"month": "Ago", "link": 2266, "gclid": 1121, "linkNoCE": 1957, "logs": 965, "gads": 992.28},
+        {"month": "Sep", "link": 3043, "gclid": 1590, "linkNoCE": 2640, "logs": 1521, "gads": 1428.14},
+        {"month": "Oct", "link": 2801, "gclid": 1340, "linkNoCE": 2218, "logs": 1171, "gads": 1338.08},
+    ]
+
+    meses_archivo = {
+        "2026-11": "Nov",
+        "2026-12": "Dic",
+    }
+
+    def encontrar_columna(columnas, predicado, descripcion, archivo):
+        encontrada = next(
+            (col for col in columnas if predicado(_normalizar_cabecera(col))),
+            None
+        )
+        if encontrada is None:
+            raise ValueError(
+                f"No se encontró la columna de {descripcion} en "
+                f"{os.path.basename(archivo)}. Columnas: {list(columnas)}"
+            )
+        return encontrada
+
+    def sumar_columna(df, columna, etiqueta_columna):
+        # Excluye filas agregadas para no sumar los totales junto a sus detalles.
+        primera = df.iloc[:, 0].astype("string").fillna("").str.strip()
+        es_total_general = primera.str.casefold().isin(
+            {"total general", "total", "total conversiones"}
+        )
+
+        if es_total_general.any():
+            valores = df.loc[es_total_general, columna].head(1)
+        else:
+            es_total = primera.str.contains(
+                r"\btotal\b|\bgeneral\b",
+                case=False,
+                na=False,
+                regex=True
+            )
+            valores = df.loc[~es_total, columna]
+
+        numeros = valores.map(limpiar_valores_numericos)
+        return float(numeros.sum())
+
+    datos = historico.copy()
+
+    for mes, nombre_corto in meses_archivo.items():
+        ruta = FUENTES_MENSUALES[mes]
+        df = pd.read_excel(ruta, sheet_name="Resultados")
+        df.columns = df.columns.astype(str).str.strip()
+
+        link_col = encontrar_columna(
+            df.columns,
+            lambda h: "total conversiones link" in h
+            and "sin ce" not in h
+            and "gclid" not in h,
+            "LINK total",
+            ruta
+        )
+
+        link_no_ce_col = encontrar_columna(
+            df.columns,
+            lambda h: "total conversiones link sin ce" in h,
+            "LINK sin CE",
+            ruta
+        )
+
+        gclid_col = encontrar_columna(
+            df.columns,
+            lambda h: "gclid" in h
+            and "%" not in h
+            and "cobertura" not in h,
+            "LINK con GCLID",
+            ruta
+        )
+
+        logs_col = encontrar_columna(
+            df.columns,
+            lambda h: "logs" in h
+            and "%" not in h
+            and "cobertura" not in h,
+            "LOGS",
+            ruta
+        )
+
+        # Se utiliza “Todas las conversiones”, no “por momento de conversión”.
+        gads_col = encontrar_columna(
+            df.columns,
+            lambda h: "gads" in h
+            and "todas las conversiones" in h
+            and "por momento" not in h,
+            "Google Ads · Todas las conversiones",
+            ruta
+        )
+
+        datos.append({
+            "month": nombre_corto,
+            "link": sumar_columna(df, link_col, "LINK total"),
+            "linkNoCE": sumar_columna(df, link_no_ce_col, "LINK sin CE"),
+            "gclid": sumar_columna(df, gclid_col, "LINK con GCLID"),
+            "logs": sumar_columna(df, logs_col, "LOGS"),
+            "gads": sumar_columna(df, gads_col, "Google Ads"),
+        })
+
+    return datos
+
 
 def exportar_excel_visual(df_res, df_camp):
     print(f"🎨 Generando Excel visual y estilizado en '{EXCEL_SALIDA}'...")
@@ -1289,15 +1457,262 @@ def exportar_excel_visual(df_res, df_camp):
                 
     print("✔️ Archivo Excel visual generado.")
 
+DATA_DIR = os.path.join(BASE_DIR, "data")
+ARENA_FILE = os.path.join(DATA_DIR, "Arena_noviembre_2026.xlsx")
+LOGS_FILE = os.path.join(DATA_DIR, "logs_noviembre_2026.xlsx")
+
+
+def normalizar_id(value):
+    if pd.isna(value):
+        return ""
+    value = str(value).strip().strip('"').strip("'")
+    if value.casefold() in {"", "nan", "none", "nat", "<na>"}:
+        return ""
+    return value.removesuffix(".0").casefold()
+
+
+def _parsear_fecha_fuente(valor):
+    """Interpreta fechas ISO y fechas LOGS en formato estadounidense."""
+    if pd.isna(valor):
+        return pd.NaT
+
+    texto = str(valor).strip()
+    formatos = (
+        "%Y-%m-%d",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%dT%H:%M:%S",
+        "%m/%d/%y %H:%M",
+        "%m/%d/%y",
+        "%m/%d/%Y %H:%M",
+        "%m/%d/%Y",
+    )
+
+    for formato in formatos:
+        fecha = pd.to_datetime(texto, format=formato, errors="coerce")
+        if not pd.isna(fecha):
+            return fecha
+
+    return pd.NaT
+
+
+def crear_datos_diarios():
+    """Combina el resumen diario de Arena y el detalle de conversiones LOGS."""
+    fuentes = {
+        "2026-11": {
+            "arena": os.path.join(DATA_DIR, "Arena_noviembre_2026.xlsx"),
+            "logs": os.path.join(DATA_DIR, "logs_noviembre_2026.xlsx"),
+        },
+        "2026-12": {
+            "arena": os.path.join(DATA_DIR, "Arena_diciembre_2026.xlsx"),
+            "logs": os.path.join(DATA_DIR, "logs_diciembre_2026.xlsx"),
+        },
+    }
+
+    daily = []
+    detalle_diario = []
+
+    for mes, archivos in fuentes.items():
+        for ruta in archivos.values():
+            if not os.path.exists(ruta):
+                raise FileNotFoundError(f"No se encuentra: {ruta}")
+
+        # El libro de diciembre conserva este nombre de hoja, aunque contenga
+        # registros de diciembre. El periodo se determina por DateSale.
+        arena = pd.read_excel(
+            archivos["arena"],
+            sheet_name="Arena_noviembre_2026",
+            dtype="string",
+        )
+        logs = pd.read_excel(
+            archivos["logs"],
+            sheet_name="logs",
+            dtype="string",
+        )
+
+        arena.columns = arena.columns.astype(str).str.strip()
+        logs.columns = logs.columns.astype(str).str.strip()
+
+        required_arena = {"sale", "DateSale", "IdSale", "IdLead"}
+        required_logs = {"IdWs", "ActivityId"}
+
+        faltan_arena = required_arena - set(arena.columns)
+        faltan_logs = required_logs - set(logs.columns)
+
+        if faltan_arena:
+            raise ValueError(f"Faltan columnas en Arena ({mes}): {faltan_arena}")
+        if faltan_logs:
+            raise ValueError(f"Faltan columnas en LOGS ({mes}): {faltan_logs}")
+
+        def buscar_columna(nombre):
+            return next(
+                (
+                    col for col in logs.columns
+                    if str(col).strip().casefold() == nombre.casefold()
+                ),
+                None,
+            )
+
+        type_col = buscar_columna("Tipo de Conversion")
+        upload_col = buscar_columna("UploadDate")
+        campaign_col = buscar_columna("Campaign")
+
+        if type_col is None or upload_col is None or campaign_col is None:
+            raise ValueError(
+                f"En LOGS de {mes} se necesita Tipo de Conversion, "
+                f"UploadDate y Campaign. Columnas: {list(logs.columns)}"
+            )
+
+        # Arena: el mes se determina por DateSale, no por el nombre de la hoja.
+        arena["sale_date"] = arena["DateSale"].map(_parsear_fecha_fuente)
+        arena["sale_flag"] = (
+            arena["sale"]
+            .fillna("")
+            .astype("string")
+            .str.strip()
+            .str.casefold()
+            .str.replace("í", "i", regex=False)
+            .eq("si")
+        )
+        arena["sale_id"] = arena["IdSale"].map(normalizar_id)
+        arena["lead_key"] = arena["IdLead"].map(normalizar_id)
+
+        ventas = arena.loc[
+            arena["sale_flag"]
+            & arena["sale_date"].notna()
+            & arena["sale_date"].dt.strftime("%Y-%m").eq(mes)
+            & arena["sale_id"].ne("")
+        ].copy()
+
+        ventas["date"] = ventas["sale_date"].dt.strftime("%Y-%m-%d")
+        ventas = ventas.drop_duplicates(subset=["sale_id"])
+
+        # LOGS: interpretar UploadDate; 12/1/26 significa 1 de diciembre.
+        logs["log_date"] = logs[upload_col].map(_parsear_fecha_fuente)
+        logs["lead_key"] = logs["IdWs"].map(normalizar_id)
+        logs["activity_key"] = (
+            logs["ActivityId"].fillna("").astype("string").str.strip()
+        )
+        logs["conversion_type"] = (
+            logs[type_col].fillna("").astype("string").str.strip()
+        )
+        logs["campaign_value"] = (
+            logs[campaign_col].fillna("").astype("string").str.strip()
+        )
+
+        # Completa tipos vacíos solo cuando ActivityId tiene un tipo único
+        # dentro del mismo archivo/mes. No se cruzan tipos entre meses.
+        tipos_por_activity = (
+            logs.loc[
+                logs["activity_key"].ne("")
+                & logs["conversion_type"].ne(""),
+                ["activity_key", "conversion_type"],
+            ]
+            .drop_duplicates()
+            .groupby("activity_key")["conversion_type"]
+            .agg(lambda valores: sorted(set(valores)))
+            .to_dict()
+        )
+        tipos_unicos = {
+            activity_id: tipos[0]
+            for activity_id, tipos in tipos_por_activity.items()
+            if len(tipos) == 1
+        }
+        logs["conversion_type"] = logs["conversion_type"].where(
+            logs["conversion_type"].ne(""),
+            logs["activity_key"].map(tipos_unicos).fillna(""),
+        )
+
+        eventos = logs.loc[
+            logs["log_date"].notna()
+            & logs["log_date"].dt.strftime("%Y-%m").eq(mes)
+            & logs["lead_key"].ne("")
+            & logs["activity_key"].ne("")
+            & logs["conversion_type"].ne("")
+        ].copy()
+
+        eventos["log_day"] = eventos["log_date"].dt.strftime("%Y-%m-%d")
+        eventos = (
+            eventos.sort_values("log_date")
+            .drop_duplicates(
+                subset=[
+                    "log_day",
+                    "lead_key",
+                    "activity_key",
+                    "conversion_type",
+                    "campaign_value",
+                ],
+                keep="first",
+            )
+        )
+
+        for _, evento in eventos.iterrows():
+            fecha = evento["log_day"]
+            detalle_diario.append({
+                "date": fecha,
+                "month": mes,
+                "day": fecha[8:10],
+                "idWs": str(evento["IdWs"]).strip(),
+                "campaign": str(evento["campaign_value"]).strip(),
+                "conversionType": str(evento["conversion_type"]).strip(),
+            })
+
+        # Resumen diario de Arena, con actividades LOGS asociadas por IdLead/IdWs.
+        for fecha, ventas_dia in ventas.groupby("date"):
+            lead_keys = set(
+                ventas_dia.loc[
+                    ventas_dia["lead_key"].ne(""), "lead_key"
+                ]
+            )
+
+            logs_asociados = logs.loc[
+                logs["lead_key"].isin(lead_keys)
+            ].copy()
+
+            actividades = (
+                logs_asociados.loc[logs_asociados["activity_key"].ne("")]
+                .drop_duplicates(subset=["lead_key", "activity_key"])
+            )
+
+            daily.append({
+                "date": fecha,
+                "month": mes,
+                "day": fecha[8:10],
+                "sales": int(ventas_dia["sale_id"].nunique()),
+                "uniqueActivities": int(len(actividades)),
+                "logRows": int(len(logs_asociados)),
+            })
+
+    daily.sort(key=lambda fila: fila["date"])
+    detalle_diario.sort(
+        key=lambda fila: (
+            fila["date"],
+            fila["idWs"],
+            fila["campaign"],
+            fila["conversionType"],
+        )
+    )
+
+    available_months = [
+        mes for mes in ("2026-11", "2026-12")
+        if any(fila["month"] == mes for fila in daily + detalle_diario)
+    ]
+
+    return daily, available_months, detalle_diario
+
+
 def actualizar_dashboard(df_res, df_camp):
     print("🌐 Generando el dashboard con los datos procesados...")
     print("Plantilla:", os.path.abspath(PLANTILLA_HTML))
+
+    datos_diarios, meses_diarios, detalle_diario = crear_datos_diarios()
 
     acciones = [
         {
             "action": str(row["Contrato"]),
             "gclid": int(row["GCLID"]),
             "logs": int(row["LOGS"]),
+            "month": str(row["month"]),
         }
         for _, row in df_res.iterrows()
     ]
@@ -1308,6 +1723,7 @@ def actualizar_dashboard(df_res, df_camp):
             "campaign": str(row["Campana"]),
             "gclid": int(row["GCLID"]),
             "logs": int(row["LOGS"]),
+            "month": str(row["month"]),
         }
         for _, row in df_camp.iterrows()
     ]
@@ -1315,9 +1731,16 @@ def actualizar_dashboard(df_res, df_camp):
     with open(PLANTILLA_HTML, "r", encoding="utf-8") as archivo:
         html = archivo.read()
 
+    datos_evolutivo = crear_datos_evolutivo()
+
     reemplazos = {
         "__DATA_RESULTADOS__": json.dumps(acciones, ensure_ascii=False),
         "__DATA_CAMPANAS__": json.dumps(campanas, ensure_ascii=False),
+        "__DATA_DIARIA__": json.dumps(datos_diarios, ensure_ascii=False),
+        "__MESES_DIARIOS__": json.dumps(meses_diarios, ensure_ascii=False),
+        "__DETALLE_DIARIO__": json.dumps(detalle_diario, ensure_ascii=False),
+        "__DATA_EVOLUTIVO__": json.dumps(datos_evolutivo, ensure_ascii=False),
+
     }
 
     for marcador, datos in reemplazos.items():
@@ -1335,9 +1758,11 @@ def actualizar_dashboard(df_res, df_camp):
 
 
 
+
 # =====================================================================
 # EJECUCIÓN PRINCIPAL
 # =====================================================================
+
 if __name__ == "__main__":
     try:
         df_res, df_camp = procesar_datos()
