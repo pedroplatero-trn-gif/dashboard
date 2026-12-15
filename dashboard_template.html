@@ -85,6 +85,59 @@
     grid-template-columns: 1fr;
   }
 }
+.daily-alert {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #765a28;
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  background: #29251c;
+  color: #f1d99e;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.daily-alert[hidden] {
+  display: none;
+}
+
+.daily-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  color: #ffe3a1;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.daily-alert-summary {
+  color: #d7c89f;
+}
+
+.daily-alert details {
+  margin-top: 8px;
+  border-top: 1px solid #594a2b;
+  padding-top: 7px;
+}
+
+.daily-alert summary {
+  cursor: pointer;
+  font-weight: 750;
+  color: #ffe3a1;
+}
+
+.daily-alert ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 5px 16px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.daily-alert li {
+  overflow-wrap: anywhere;
+}
 
 </style>
 </head>
@@ -150,13 +203,20 @@
 
 <div id="monthlyTooltip" class="monthly-tooltip" role="status" aria-live="polite"></div>
 
-<section id="daily" class="content"><div class="section-head"><div><h2 id="dailyTitle">Actividad diaria</h2><p>Resumen de Arena y conversiones registradas en LOGS.</p></div><div class="tools"><select class="filter" id="dailyDay" aria-label="Seleccionar día"><option value="all">Todos los días</option></select><button class="btn red" id="dailyExport">Exportar CSV ↓</button></div></div><div class="daily-layout"><aside class="card"><div class="eyebrow">Fuentes</div><p class="source-note">Resumen de ventas: <b>DateSale</b> en Arena.<br><br>Detalle de conversiones: <b>UploadDate</b> en LOGS.</p></aside><article class="card"><div class="daily-kpis"><div class="daily-kpi"><span>Ventas identificadas</span><b id="dailySales">—</b></div><div class="daily-kpi"><span>Actividades LOGS únicas</span><b id="dailyActivities">—</b></div><div class="daily-kpi"><span>Filas LOGS asociadas</span><b id="dailyLogRows">—</b></div></div><div class="table-toolbar"><strong id="dailyTableTitle">Ventas por fecha</strong><span id="dailyCount"></span></div><div class="tablewrap"><table class="daily-table"><thead id="dailyHead"></thead><tbody id="dailyBody"></tbody></table></div><p id="dailyFoot" class="foot">El detalle diario muestra IdWs, fecha de LOGS, campaña y tipo de conversión.</p></article></div></section>
+<section id="daily" class="content"><div class="section-head"><div><h2 id="dailyTitle">Actividad diaria</h2><p>Resumen de Arena y conversiones registradas en LOGS.</p></div><div class="tools"><select class="filter" id="dailyDay" aria-label="Seleccionar día"><option value="all">Todos los días</option></select><button class="btn red" id="dailyExport">Exportar CSV ↓</button></div></div><div class="daily-layout"><aside class="card"><div class="eyebrow">Fuentes</div><p class="source-note">Resumen de ventas: <b>DateSale</b> en Arena.<br><br>Detalle de conversiones: <b>UploadDate</b> en LOGS.</p></aside><article class="card"><p id="dailyAlert" class="daily-alert" hidden role="status"></p>
+<div class="daily-kpis"><div class="daily-kpi"><span>Ventas identificadas</span><b id="dailySales">—</b></div><div class="daily-kpi"><span>Actividades LOGS únicas</span><b id="dailyActivities">—</b></div><div class="daily-kpi"><span>Filas LOGS asociadas</span><b id="dailyLogRows">—</b></div></div>
+<div id="dailyAnomalyAlert" class="daily-alert" role="status" hidden></div>
+<div class="table-toolbar"><strong id="dailyTableTitle">
+Ventas por fecha</strong><span id="dailyCount"></span></div><div class="tablewrap"><table class="daily-table"><thead id="dailyHead"></thead><tbody id="dailyBody"></tbody></table></div><p id="dailyFoot" class="foot">El detalle diario muestra IdWs, fecha de LOGS, campaña y tipo de conversión.</p></article></div></section>
 <footer class="footer"><span><b>HAVAS × NATURGY</b> · Auditoría de conversiones</span><span>Uso interno · datos procesados localmente</span></footer></main></div>
-<script type="application/json" id="actions-data">__DATA_RESULTADOS__</script><script type="application/json" id="campaigns-data">__DATA_CAMPANAS__</script><script type="application/json" id="daily-data">__DATA_DIARIA__</script><script type="application/json" id="daily-months-data">__MESES_DIARIOS__</script><script type="application/json" id="daily-detail-data">__DETALLE_DIARIO__</script><script type="application/json" id="evolution-data">__DATA_EVOLUTIVO__</script>
+<script type="application/json" id="actions-data">__DATA_RESULTADOS__</script><script type="application/json" id="campaigns-data">__DATA_CAMPANAS__</script><script type="application/json" id="daily-data">__DATA_DIARIA__</script><script type="application/json" id="daily-months-data">__MESES_DIARIOS__</script><script type="application/json" id="daily-detail-data">__DETALLE_DIARIO__</script><script type="application/json" id="logs-anomalies-data">__ALERTAS_LOGS__</script>
+<script type="application/json" id="evolution-data">__DATA_EVOLUTIVO__</script>
 <script>
 'use strict';
 function injected(id,fallback){try{return JSON.parse(document.getElementById(id).textContent)}catch(_){return fallback}}
 const actions=injected('actions-data',[]),campaigns=injected('campaigns-data',[]),dailyData=injected('daily-data',[]),dailyAvailableMonths=injected('daily-months-data',[]),dailyDetail=injected('daily-detail-data',[]);
+const logsAnomalies = injected('logs-anomalies-data', []);
+const annual = injected('evolution-data', []);
 const $=id=>document.getElementById(id),monthFilter=$('monthFilter'),actionFilter=$('actionFilter'),campAction=$('campAction'),campFilter=$('campFilter'),dailyDay=$('dailyDay');
 const fmt=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(Number(n)||0),pct=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(Number(n)||0)+'%';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -173,9 +233,157 @@ function renderGeneral(){const rows=generalRows(),selected=actionFilter.value,sh
 function fillSelect(el,values,label,old){const list=[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es'));el.innerHTML=`<option value="all">${label}</option>`+list.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');if(list.includes(old))el.value=old}
 function refreshFilters(){const oa=actionFilter.value,oca=campAction.value,ocf=campFilter.value,m=monthFilter.value;fillSelect(actionFilter,generalRows().map(x=>x.action),'Todas las acciones',oa);const cr=campaigns.filter(x=>x.month===m);fillSelect(campAction,cr.map(x=>x.action),'Todas las acciones',oca);fillSelect(campFilter,cr.filter(x=>campAction.value==='all'||x.action===campAction.value).map(x=>x.campaign),'Todas las campañas',ocf)}
 function renderCampaigns(){const all=campaigns.filter(x=>x.month===monthFilter.value),a=campAction.value,c=campFilter.value,rows=all.filter(x=>(a==='all'||x.action===a)&&(c==='all'||x.campaign===c));$('campBadge').textContent=fmt(all.length);$('campaignCount').textContent=`${rows.length} filas`;$('campaignRows').innerHTML=rows.length?rows.map(x=>{const s=state(coverage(x));return `<tr><td>${esc(x.action)}</td><td><b>${esc(x.campaign)}</b></td><td class="num">${fmt(x.gclid)}</td><td class="num">${fmt(x.logs)}</td><td class="num">${pct(coverage(x))}</td><td><span class="state ${s[0]}">${s[1]}</span></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No hay campañas para los filtros seleccionados.</td></tr>';const top=[...rows].sort((a,b)=>(Number(b.gclid)||0)-(Number(a.gclid)||0)).slice(0,5),max=Math.max(1,...top.flatMap(x=>[Number(x.gclid)||0,Number(x.logs)||0]));$('campaignBars').innerHTML=top.length?top.map(x=>`<div class="campbar"><span class="name" title="${esc(x.campaign)}">${esc(x.campaign)}</span><div class="dual"><div class="track"><i class="g" style="width:${100*(Number(x.gclid)||0)/max}%"></i></div><div class="track"><i class="l" style="width:${100*(Number(x.logs)||0)/max}%"></i></div></div><span class="vals"><b>${fmt(x.gclid)}</b> / ${fmt(x.logs)}</span></div>`).join(''):'<div class="no-data">No hay campañas para mostrar.</div>'}
-function refreshDays(){const m=monthFilter.value,days=[...new Set([...dailyData,...dailyDetail].filter(x=>x.month===m).map(x=>x.day).filter(Boolean))].sort(),old=dailyDay.value;dailyDay.innerHTML='<option value="all">Todos los días</option>'+days.map(d=>`<option value="${esc(d)}">Día ${Number(d)}</option>`).join('');dailyDay.value=days.includes(old)?old:'all';renderDaily()}
-function renderDaily(){const m=monthFilter.value,d=dailyDay.value,all=d==='all',rows=dailyData.filter(x=>x.month===m&&(all||x.day===d));$('dailyTitle').textContent=`${monthName(m)} 2026 · ${all?'todos los días':'día '+Number(d)}`;$('dailySales').textContent=fmt(sumField(rows,'sales'));$('dailyActivities').textContent=fmt(sumField(rows,'uniqueActivities'));$('dailyLogRows').textContent=fmt(sumField(rows,'logRows'));if(all){$('dailyCount').textContent=`${rows.length} fechas`;$('dailyTableTitle').textContent='Resumen de ventas por fecha';$('dailyHead').innerHTML='<tr><th>Fecha de venta · Arena</th><th class="num">Ventas identificadas</th></tr>';$('dailyBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.date)}</td><td class="num">${fmt(x.sales)}</td></tr>`).join(''):'<tr><td colspan="2" class="empty">No hay datos diarios de ventas para este mes.</td></tr>';$('dailyFoot').textContent='Resumen por DateSale de Arena; las métricas LOGS asociadas se muestran en los KPI.'}else{const detail=dailyDetail.filter(x=>x.month===m&&x.day===d);$('dailyCount').textContent=`${detail.length} conversiones`;$('dailyTableTitle').textContent='Conversiones registradas en LOGS';$('dailyHead').innerHTML='<tr><th>IdWs</th><th>Fecha de LOGS</th><th>Campaña</th><th>Tipo de conversión</th></tr>';$('dailyBody').innerHTML=detail.length?detail.map(x=>`<tr><td><b>${esc(x.idWs)}</b></td><td>${esc(x.date)}</td><td>${esc(x.campaign||'Sin campaña informada')}</td><td>${esc(x.conversionType)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No hay conversiones de LOGS para este día.</td></tr>';$('dailyFoot').textContent='Detalle por UploadDate de LOGS. El tipo puede completarse por ActivityId cuando el archivo lo requiere.'}}
-const annual = injected('evolution-data', []);
+function refreshDays() {
+  const [year, monthNumber] = monthFilter.value.split('-').map(Number);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+
+  const monthItems = [
+    ...dailyData,
+    ...dailyDetail,
+    ...logsAnomalies
+  ].filter(item => item.month === monthFilter.value);
+
+  const lastAvailableDay = monthItems.reduce((latest, item) => {
+    const dayNumber = Number(item.day);
+    return Number.isFinite(dayNumber) ? Math.max(latest, dayNumber) : latest;
+  }, 0);
+
+  // Si el mes aún no tiene registros, ofrece el calendario completo.
+  const lastDay = lastAvailableDay || daysInMonth;
+  const previousDay = dailyDay.value;
+
+  dailyDay.innerHTML =
+    '<option value="all">Todos los días</option>' +
+    Array.from({ length: lastDay }, (_, index) => {
+      const day = String(index + 1).padStart(2, '0');
+      return `<option value="${day}">Día ${index + 1}</option>`;
+    }).join('');
+
+  dailyDay.value =
+    [...dailyDay.options].some(option => option.value === previousDay)
+      ? previousDay
+      : 'all';
+
+  renderDaily();
+}
+function renderDaily() {
+  const month = monthFilter.value;
+  const day = dailyDay.value;
+  const isAllDays = day === 'all';
+
+  const salesRows = dailyData.filter(item =>
+    item.month === month &&
+    (isAllDays || item.day === day)
+  );
+
+  $('dailyTitle').textContent =
+    `${monthName(month)} 2026 · ${
+      isAllDays ? 'todos los días' : `día ${Number(day)}`
+    }`;
+
+  $('dailySales').textContent = fmt(sumField(salesRows, 'sales'));
+  $('dailyActivities').textContent =
+    fmt(sumField(salesRows, 'uniqueActivities'));
+  $('dailyLogRows').textContent =
+    fmt(sumField(salesRows, 'logRows'));
+
+  const alertBox = $('dailyAnomalyAlert');
+  const monthAlerts = logsAnomalies
+    .filter(item => item.month === month)
+    .sort((a, b) => Number(a.day) - Number(b.day));
+
+  const visibleAlerts = isAllDays
+    ? monthAlerts
+    : monthAlerts.filter(item => item.day === day);
+
+  if (visibleAlerts.length === 0) {
+    alertBox.hidden = true;
+    alertBox.innerHTML = '';
+  } else {
+    alertBox.hidden = false;
+
+    const totalAffectedIds = visibleAlerts.reduce(
+      (sum, item) => sum + (item.affectedIds?.length || 0),
+      0
+    );
+
+    const heading = isAllDays
+      ? `Anomalías detectadas · ${totalAffectedIds} IdWs en ${visibleAlerts.length} día(s)`
+      : `Anomalía del día ${Number(day)} · ${totalAffectedIds} IdWs sin venta en Arena`;
+
+    const details = visibleAlerts.map(item => {
+      const ids = (item.affectedIds || []).map(id =>
+        `<li><b>${esc(id.idWs)}</b> — ${fmt(id.offlineRows)} registros Offline</li>`
+      ).join('');
+
+      return `
+        <details ${isAllDays ? '' : 'open'}>
+          <summary>Día ${Number(item.day)} · ${item.affectedIds?.length || 0} IdWs afectados</summary>
+          <ul>${ids}</ul>
+        </details>
+      `;
+    }).join('');
+
+    alertBox.innerHTML = `
+      <div class="daily-alert-title">${heading}</div>
+      <div class="daily-alert-summary">
+        Se detectaron varios registros Offline para IdWs sin venta en Arena.
+        Los registros Offline no se incluyen en la tabla de conversiones.
+      </div>
+      ${details}
+    `;
+  }
+
+  if (isAllDays) {
+        const logDays = dailyData
+      .filter(item => item.month === month && Number(item.logsUploaded) > 0)
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    $('dailyCount').textContent = `${logDays.length} días con registros LOGS`;
+    $('dailyTableTitle').textContent = 'Registros LOGS recibidos por día';
+    $('dailyHead').innerHTML =
+      '<tr><th>Fecha de LOGS · UploadDate</th><th class="num">Filas LOGS recibidas</th></tr>';
+
+    $('dailyBody').innerHTML = logDays.length
+      ? logDays.map(item => `
+          <tr>
+            <td>${esc(item.date)}</td>
+            <td class="num">${fmt(item.logsUploaded)}</td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="2" class="empty">No hay registros LOGS para este mes.</td></tr>';
+
+    $('dailyFoot').textContent =
+      'Recuento de filas del archivo LOGS por UploadDate. Incluye Offline; selecciona un día para consultar las conversiones válidas.';
+    return;
+  }
+
+  const goodConversions = dailyDetail.filter(item =>
+  item.month === month &&
+  (item.saleDate
+    ? item.saleDate.endsWith(`-${day}`)
+    : item.day === day)
+);
+
+  $('dailyCount').textContent = `${goodConversions.length} conversiones`;
+  $('dailyTableTitle').textContent = 'Conversiones registradas en LOGS';
+  $('dailyHead').innerHTML =
+    '<tr><th>IdWs</th><th>Fecha de LOGS</th><th>Campaña</th><th>Tipo de conversión</th></tr>';
+
+  $('dailyBody').innerHTML = goodConversions.length
+    ? goodConversions.map(item => `
+        <tr>
+          <td><b>${esc(item.idWs)}</b></td>
+          <td>${esc(item.date)}</td>
+          <td>${esc(item.campaign || 'Sin campaña informada')}</td>
+          <td>${esc(item.conversionType)}</td>
+        </tr>
+      `).join('')
+    : '<tr><td colspan="4" class="empty">No hay conversiones válidas de LOGS para este día.</td></tr>';
+
+  $('dailyFoot').textContent =
+    'La tabla muestra conversiones no Offline. Las anomalías detectadas en LOGS se resumen en la alerta superior.';
+}
 
 function drawMonthlyLineChart(targetId, series, isPercent = false) {
   const data = annual;
@@ -360,7 +568,88 @@ document.addEventListener('focusout', event => {
 renderYear();
 
 function csvDownload(headers,rows,name){const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"',csv='\ufeff'+[headers,...rows].map(r=>r.map(cell).join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportCurrent(){if(active==='general'){const rows=generalRows().filter(x=>actionFilter.value==='all'||x.action===actionFilter.value);csvDownload(['Acción de conversión','LINK con GCLID','LOGS','Cobertura %'],rows.map(x=>[x.action,x.gclid,x.logs,coverage(x).toFixed(1)]),`naturgy_vista_general_${monthFilter.value}.csv`)}else if(active==='campaigns'){const rows=campaigns.filter(x=>x.month===monthFilter.value&&(campAction.value==='all'||x.action===campAction.value)&&(campFilter.value==='all'||x.campaign===campFilter.value));csvDownload(['Acción','Campaña','LINK con GCLID','LOGS','Cobertura %'],rows.map(x=>[x.action,x.campaign,x.gclid,x.logs,coverage(x).toFixed(1)]),`naturgy_campanas_${monthFilter.value}.csv`)}else if(active==='daily'){const m=monthFilter.value,d=dailyDay.value;if(d==='all'){const rows=dailyData.filter(x=>x.month===m);csvDownload(['Fecha de venta','Ventas identificadas'],rows.map(x=>[x.date,x.sales]),`naturgy_resumen_diario_${m}.csv`)}else{const rows=dailyDetail.filter(x=>x.month===m&&x.day===d);csvDownload(['IdWs','Fecha de LOGS','Campaña','Tipo de conversión'],rows.map(x=>[x.idWs,x.date,x.campaign,x.conversionType]),`naturgy_logs_${m}-${d}.csv`)}}}
+function exportCurrent() {
+  if (active === 'general') {
+    const rows = generalRows().filter(item =>
+      actionFilter.value === 'all' ||
+      item.action === actionFilter.value
+    );
+
+    csvDownload(
+      ['Acción de conversión', 'LINK con GCLID', 'LOGS', 'Cobertura %'],
+      rows.map(item => [
+        item.action,
+        item.gclid,
+        item.logs,
+        coverage(item).toFixed(1)
+      ]),
+      `naturgy_vista_general_${monthFilter.value}.csv`
+    );
+
+    return;
+  }
+
+  if (active === 'campaigns') {
+    const rows = campaigns.filter(item =>
+      item.month === monthFilter.value &&
+      (campAction.value === 'all' || item.action === campAction.value) &&
+      (campFilter.value === 'all' || item.campaign === campFilter.value)
+    );
+
+    csvDownload(
+      ['Acción', 'Campaña', 'LINK con GCLID', 'LOGS', 'Cobertura %'],
+      rows.map(item => [
+        item.action,
+        item.campaign,
+        item.gclid,
+        item.logs,
+        coverage(item).toFixed(1)
+      ]),
+      `naturgy_campanas_${monthFilter.value}.csv`
+    );
+
+    return;
+  }
+
+  if (active === 'daily') {
+    const month = monthFilter.value;
+    const selectedDay = dailyDay.value;
+
+    if (selectedDay === 'all') {
+      const rows = dailyData.filter(item => item.month === month);
+
+      csvDownload(
+        ['Fecha de venta', 'Ventas identificadas'],
+        rows.map(item => [item.date, item.sales]),
+        `naturgy_resumen_diario_${month}.csv`
+      );
+
+      return;
+    }
+
+    // Al seleccionar un día, buscar las actividades asociadas a las ventas
+    // de ese día (saleDate). Si un registro no tiene saleDate, usar su day.
+    const rows = dailyDetail.filter(item =>
+      item.month === month &&
+      (
+        item.saleDate
+          ? item.saleDate.endsWith(`-${selectedDay}`)
+          : item.day === selectedDay
+      )
+    );
+
+    csvDownload(
+      ['IdWs', 'Fecha de LOGS', 'Campaña', 'Tipo de conversión'],
+      rows.map(item => [
+        item.idWs,
+        item.date,
+        item.campaign,
+        item.conversionType
+      ]),
+      `naturgy_logs_${month}-${selectedDay}.csv`
+    );
+  }
+}
 function update(){updatePeriodNote();refreshFilters();renderGeneral();renderCampaigns();refreshDays()}
 function go(tab){active=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.content').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.rail-btn').forEach(x=>x.classList.toggle('active',x.dataset.go===tab));$('monthPickerWrap').classList.toggle('hidden',tab==='monthly');if(tab==='monthly')renderYear();if(tab==='daily')renderDaily()}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));document.querySelectorAll('.rail-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));monthFilter.addEventListener('change',update);actionFilter.addEventListener('change',renderGeneral);campAction.addEventListener('change',()=>{const old=campFilter.value,rs=campaigns.filter(x=>x.month===monthFilter.value&&(campAction.value==='all'||x.action===campAction.value));fillSelect(campFilter,rs.map(x=>x.campaign),'Todas las campañas',old);renderCampaigns()});campFilter.addEventListener('change',renderCampaigns);dailyDay.addEventListener('change',renderDaily);document.querySelectorAll('.export').forEach(b=>b.addEventListener('click',exportCurrent));$('dailyExport').addEventListener('click',exportCurrent);initMonths();update();renderYear();

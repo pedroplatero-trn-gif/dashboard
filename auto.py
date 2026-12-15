@@ -1511,6 +1511,7 @@ def crear_datos_diarios():
 
     daily = []
     detalle_diario = []
+    alertas_logs = [] 
 
     for mes, archivos in fuentes.items():
         for ruta in archivos.values():
@@ -1589,6 +1590,20 @@ def crear_datos_diarios():
 
         # LOGS: interpretar UploadDate; 12/1/26 significa 1 de diciembre.
         logs["log_date"] = logs[upload_col].map(_parsear_fecha_fuente)
+        logs["upload_day"] = logs["log_date"].dt.strftime("%Y-%m-%d")
+
+        # Recuento de todas las filas LOGS recibidas por UploadDate,
+        # incluidos los registros Offline.
+        recuento_logs_upload = (
+            logs.loc[
+                logs["log_date"].notna()
+                & logs["log_date"].dt.strftime("%Y-%m").eq(mes)
+            ]
+            .groupby("upload_day")
+            .size()
+            .to_dict()
+        )
+
         logs["lead_key"] = logs["IdWs"].map(normalizar_id)
         logs["activity_key"] = (
             logs["ActivityId"].fillna("").astype("string").str.strip()
@@ -1622,39 +1637,59 @@ def crear_datos_diarios():
             logs["conversion_type"].ne(""),
             logs["activity_key"].map(tipos_unicos).fillna(""),
         )
+                # En estos archivos, "Offline" aparece en Tipo de Conversion,
+        # no en la columna Log (que puede contener valores como "OK").
+        logs["is_offline"] = (
+            logs["conversion_type"]
+            .fillna("")
+            .astype("string")
+            .str.contains("offline", case=False, na=False)
+        )
 
-        eventos = logs.loc[
+        # Se compara contra las ventas válidas de Arena del mismo mes.
+        # Así no se alerta a un IdWs que sí haya contratado, aunque la fecha
+        # de UploadDate de LOGS y la fecha DateSale no coincidan.
+        leads_con_venta = set(
+            ventas.loc[ventas["lead_key"].ne(""), "lead_key"]
+        )
+
+        logs["log_day"] = logs["log_date"].dt.strftime("%Y-%m-%d")
+
+        intentos_offline = logs.loc[
             logs["log_date"].notna()
             & logs["log_date"].dt.strftime("%Y-%m").eq(mes)
             & logs["lead_key"].ne("")
-            & logs["activity_key"].ne("")
-            & logs["conversion_type"].ne("")
+            & logs["is_offline"]
         ].copy()
 
-        eventos["log_day"] = eventos["log_date"].dt.strftime("%Y-%m-%d")
-        eventos = (
-            eventos.sort_values("log_date")
-            .drop_duplicates(
-                subset=[
-                    "log_day",
-                    "lead_key",
-                    "activity_key",
-                    "conversion_type",
-                    "campaign_value",
-                ],
-                keep="first",
+        recuentos_offline = (
+            intentos_offline
+            .groupby(["log_day", "lead_key"], as_index=False)
+            .agg(
+                idWs=("IdWs", "first"),
+                offlineRows=("IdWs", "size")
             )
         )
 
-        for _, evento in eventos.iterrows():
-            fecha = evento["log_day"]
-            detalle_diario.append({
+        anomalos = recuentos_offline.loc[
+            (recuentos_offline["offlineRows"] >= 2)
+            & ~recuentos_offline["lead_key"].isin(leads_con_venta)
+        ]
+
+        for fecha, grupo in anomalos.groupby("log_day"):
+            alertas_logs.append({
                 "date": fecha,
                 "month": mes,
                 "day": fecha[8:10],
-                "idWs": str(evento["IdWs"]).strip(),
-                "campaign": str(evento["campaign_value"]).strip(),
-                "conversionType": str(evento["conversion_type"]).strip(),
+                "affectedIds": [
+                    {
+                        "idWs": str(fila["idWs"]).strip(),
+                        "offlineRows": int(fila["offlineRows"]),
+                    }
+                    for _, fila in grupo.sort_values(
+                        "offlineRows", ascending=False
+                    ).iterrows()
+                ],
             })
 
         # Resumen diario de Arena, con actividades LOGS asociadas por IdLead/IdWs.
@@ -1669,9 +1704,50 @@ def crear_datos_diarios():
                 logs["lead_key"].isin(lead_keys)
             ].copy()
 
+                        # El detalle diario se asigna por DateSale de Arena.
+            # Se deduplica exactamente como el KPI de actividades únicas:
+            # una fila por IdWs/lead y ActivityId.
+            actividades_detalle = (
+                logs_asociados.loc[
+                    logs_asociados["activity_key"].ne("")
+                ]
+                .sort_values("log_date", na_position="last")
+                .drop_duplicates(
+                    subset=["lead_key", "activity_key"],
+                    keep="first"
+                )
+            )
+
+            for _, evento in actividades_detalle.iterrows():
+                fecha_log = evento["log_date"]
+                fecha_log_texto = (
+                    fecha_log.strftime("%Y-%m-%d")
+                    if pd.notna(fecha_log)
+                    else fecha
+                )
+
+                detalle_diario.append({
+                    "date": fecha_log_texto,
+                    "saleDate": fecha,
+                    "month": mes,
+                    "day": fecha[8:10],
+                    "idWs": str(evento["IdWs"]).strip(),
+                    "campaign": str(evento["campaign_value"]).strip(),
+                    "conversionType": str(evento["conversion_type"]).strip(),
+                })
+
             actividades = (
                 logs_asociados.loc[logs_asociados["activity_key"].ne("")]
                 .drop_duplicates(subset=["lead_key", "activity_key"])
+            )
+
+            numero_actividades = int(len(actividades))
+            numero_filas_logs = int(len(logs_asociados))
+
+            ratio_filas_actividad = (
+                round(numero_filas_logs / numero_actividades, 2)
+                if numero_actividades > 0
+                else None
             )
 
             daily.append({
@@ -1679,9 +1755,43 @@ def crear_datos_diarios():
                 "month": mes,
                 "day": fecha[8:10],
                 "sales": int(ventas_dia["sale_id"].nunique()),
-                "uniqueActivities": int(len(actividades)),
-                "logRows": int(len(logs_asociados)),
+                "uniqueActivities": numero_actividades,
+                "logRows": numero_filas_logs,
+                "logsPerActivity": ratio_filas_actividad,
+                "reviewLogsVolume": (
+                    ratio_filas_actividad is not None
+                    and ratio_filas_actividad >= 1.5
+                ),
             })
+                    # Añade el recuento LOGS a las fechas existentes.
+        fechas_diarias_mes = {
+            fila["date"]: fila
+            for fila in daily
+            if fila["month"] == mes
+        }
+
+        for fecha, numero_logs in recuento_logs_upload.items():
+            if fecha in fechas_diarias_mes:
+                fechas_diarias_mes[fecha]["logsUploaded"] = int(numero_logs)
+            else:
+                # Incluye fechas LOGS aunque no haya ventas de Arena ese día.
+                daily.append({
+                    "date": fecha,
+                    "month": mes,
+                    "day": fecha[8:10],
+                    "sales": 0,
+                    "uniqueActivities": 0,
+                    "logRows": 0,
+                    "logsPerActivity": None,
+                    "reviewLogsVolume": False,
+                    "logsUploaded": int(numero_logs),
+                })
+
+        # Las fechas que solo aparecen en Arena tendrán cero filas LOGS cargadas.
+        for fila in daily:
+            if fila["month"] == mes:
+                fila.setdefault("logsUploaded", 0)
+
 
     daily.sort(key=lambda fila: fila["date"])
     detalle_diario.sort(
@@ -1698,14 +1808,16 @@ def crear_datos_diarios():
         if any(fila["month"] == mes for fila in daily + detalle_diario)
     ]
 
-    return daily, available_months, detalle_diario
+    alertas_logs.sort(key=lambda fila: (fila["date"], fila["day"]))
+    return daily, available_months, detalle_diario, alertas_logs
+
 
 
 def actualizar_dashboard(df_res, df_camp):
     print("🌐 Generando el dashboard con los datos procesados...")
     print("Plantilla:", os.path.abspath(PLANTILLA_HTML))
 
-    datos_diarios, meses_diarios, detalle_diario = crear_datos_diarios()
+    datos_diarios, meses_diarios, detalle_diario, alertas_logs = crear_datos_diarios()
 
     acciones = [
         {
@@ -1740,7 +1852,7 @@ def actualizar_dashboard(df_res, df_camp):
         "__MESES_DIARIOS__": json.dumps(meses_diarios, ensure_ascii=False),
         "__DETALLE_DIARIO__": json.dumps(detalle_diario, ensure_ascii=False),
         "__DATA_EVOLUTIVO__": json.dumps(datos_evolutivo, ensure_ascii=False),
-
+        "__ALERTAS_LOGS__": json.dumps(alertas_logs, ensure_ascii=False),
     }
 
     for marcador, datos in reemplazos.items():
